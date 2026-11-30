@@ -9,6 +9,10 @@
 .store-notification-row { display: block; width: 100%; box-sizing: border-box; text-align: left; padding: 20px; border: 1px solid var(--border-color); border-radius: 16px; background: var(--card-bg); color: var(--text-color); overflow-wrap: anywhere; cursor: pointer; }
 .store-notification-row:hover { border-color: var(--primary-color); }
 .store-notification-row.is-unread { border-left: 4px solid var(--primary-color); }
+/* Atasi border kelabu !important dalam gaya notifikasi mod gelap. */
+html[data-theme="dark"] #notifications-list > li > .store-notification-row.is-unread {
+  border-left-color: var(--primary-color) !important;
+}
 .store-notification-row h3 { font-weight: 700; font-size: 17px; }
 .store-notification-preview { margin-top: 8px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-wrap; }
 .store-notification-time { display: block; margin-top: 12px; font-size: 13px; opacity: .7; }
