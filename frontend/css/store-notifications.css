@@ -72,9 +72,10 @@ body.notification-detail-open .store-notification-article {
   box-shadow: none;
 }
 
-/* Pulihkan bingkai mesej dalam paparan membaca tema cerah. */
+/* Mesej penuh tema cerah tanpa border atau bayang bingkai. */
 html:not([data-theme="dark"]) body.notification-detail-open #notifications-tab .store-notification-article {
   padding: 24px;
-  border: 1px solid #94a3b8;
+  border: 0;
   border-radius: 16px;
+  box-shadow: none;
 }
