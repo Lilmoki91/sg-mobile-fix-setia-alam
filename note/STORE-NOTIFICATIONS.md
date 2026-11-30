@@ -15,6 +15,12 @@ Aktifkan polisi TTL. Semak keperluan billing dan caj pemadaman Firestore. TTL be
 
 `expiresAt: null` dikecualikan daripada TTL, jadi notifikasi kekal tidak dipadam automatik. Tanpa polisi TTL, pemadaman fizikal hanya berlaku apabila panel notifikasi admin aktif. Kod pelayar sahaja tidak boleh menjamin pemadaman ketika tiada sesi terbuka.
 
+## Paparan pelanggan
+- Loceng membuka senarai notifikasi sebagai tab kandungan di antara header atas dan navigasi bawah, bukan dropdown atau overlay.
+- Klik notifikasi khas kedai (`announcement`, termasuk rekod lama tanpa kategori servis/stok) membuka mesej penuh dalam tab yang sama. Butang **← Kembali ke senarai notifikasi** kembali ke pilihan mesej.
+- Notifikasi `service` dan `stock` kekal membuka servis atau telefon sasaran; ia tidak menggunakan paparan mesej penuh khas kedai.
+- Navigasi bawah kekal boleh digunakan. Butang kembali pada senarai kembali ke tab sebelumnya.
+
 ## Bacaan
 Membuka loceng tidak lagi menandakan semua notifikasi dibaca. Klik setiap item untuk menandakan item itu dibaca, atau tekan **Tandakan semua telah dibaca**. Dot merah kekal jika masih ada item belum dibaca. Rekod ID dan masa penciptaan disimpan melalui `sgm_read_notifications` pada pelayar/peranti ini, bukan antara peranti. Pautan `/phones` membuka katalog dalam `index.html#phones-tab`.
 
