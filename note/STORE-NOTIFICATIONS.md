@@ -19,7 +19,7 @@ Aktifkan polisi TTL. Semak keperluan billing dan caj pemadaman Firestore. TTL be
 - Loceng membuka senarai notifikasi sebagai tab kandungan di antara header atas dan navigasi bawah, bukan dropdown atau overlay.
 - Klik notifikasi khas kedai (`announcement`, termasuk rekod lama tanpa kategori servis/stok) membuka mesej penuh dalam tab yang sama. Butang **← Kembali ke senarai notifikasi** kembali ke pilihan mesej.
 - Notifikasi `service` dan `stock` kekal membuka servis atau telefon sasaran; ia tidak menggunakan paparan mesej penuh khas kedai.
-- Navigasi bawah kekal boleh digunakan. Butang kembali pada senarai kembali ke tab sebelumnya.
+- Navigasi bawah kekal boleh digunakan. Senarai notifikasi ialah paparan pertama tanpa butang kembali; butang kembali hanya tersedia pada mesej penuh untuk kembali ke senarai.
 
 ## Bacaan
 Membuka loceng tidak lagi menandakan semua notifikasi dibaca. Klik setiap item untuk menandakan item itu dibaca, atau tekan **Tandakan semua telah dibaca**. Dot merah kekal jika masih ada item belum dibaca. Rekod ID dan masa penciptaan disimpan melalui `sgm_read_notifications` pada pelayar/peranti ini, bukan antara peranti. Pautan `/phones` membuka katalog dalam `index.html#phones-tab`.
