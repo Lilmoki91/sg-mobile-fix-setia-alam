@@ -19,3 +19,28 @@
 #notification-detail-link { display: inline-block; margin-top: 24px; color: var(--primary-color); text-decoration: underline; }
 #notifications-tab [hidden] { display: none !important; }
 #notifications-tab button:focus-visible, #notifications-tab a:focus-visible { outline: 3px solid var(--primary-color); outline-offset: 3px; }
+
+/* Paparan membaca mesej khas kedai sahaja; senarai kekal dengan navigasi biasa. */
+body.notification-detail-open { padding-bottom: 0; }
+body.notification-detail-open > nav,
+body.notification-detail-open > footer,
+body.notification-detail-open .mobile-bottom-nav,
+body.notification-detail-open #mobile-menu,
+body.notification-detail-open #mobile-menu-overlay,
+body.notification-detail-open #ai-chatbot-container,
+body.notification-detail-open #chatbot-toggle,
+body.notification-detail-open #chatbot-window { display: none !important; }
+body.notification-detail-open #notifications-tab {
+  min-height: 100vh;
+  min-height: 100dvh;
+  box-sizing: border-box;
+  padding-top: max(24px, env(safe-area-inset-top));
+  padding-bottom: max(24px, env(safe-area-inset-bottom));
+}
+body.notification-detail-open .store-notification-article {
+  padding: 16px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
