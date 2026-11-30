@@ -35,14 +35,14 @@ export async function initNotifications() {
   const detail = document.getElementById('notification-detail');
   const list = document.getElementById('notifications-list');
   const status = document.getElementById('notifications-status');
-  const close = document.getElementById('notifications-close');
+  const listTitle = document.getElementById('notifications-title');
   const back = document.getElementById('notification-detail-back');
   const detailTitle = document.getElementById('notification-detail-title');
   const detailTime = document.getElementById('notification-detail-time');
   const detailMessage = document.getElementById('notification-detail-message');
   const detailLink = document.getElementById('notification-detail-link');
   const markAll = document.getElementById('notifications-mark-all');
-  if (initialized || !bell || !dot || !panel || !list || !status || !close || !back || !markAll) return;
+  if (initialized || !bell || !dot || !panel || !list || !status || !listTitle || !back || !markAll) return;
   initialized = true;
   let read = new Set();
   function loadRead() {
@@ -84,7 +84,7 @@ export async function initNotifications() {
     selectedId = null;
     render();
     const row = [...list.querySelectorAll('[data-notification-id]')].find(node => node.dataset.notificationId === returnItemId);
-    (row || close).focus();
+    (row || listTitle).focus();
   }
   function followLink(link) {
     const url = new URL(link);
@@ -95,7 +95,7 @@ export async function initNotifications() {
       window.dispatchEvent(new Event('store-notification-target'));
     } else window.location.href = link;
   }
-  markAll.addEventListener('click', () => { markRead(visibleItems()); close.focus(); });
+  markAll.addEventListener('click', () => { markRead(visibleItems()); listTitle.focus(); });
 
   function render() {
     const visible = visibleItems();
@@ -103,9 +103,7 @@ export async function initNotifications() {
     dot.hidden = !unread;
     bell.setAttribute('aria-label', en() ? (unread ? 'Notifications: unread updates' : 'Notifications')
       : (unread ? 'Notifikasi: belum dibaca' : 'Notifikasi'));
-    document.getElementById('notifications-title').textContent = en() ? 'Store notifications' : 'Notifikasi Kedai';
-    close.setAttribute('aria-label', en() ? 'Return to previous page' : 'Kembali ke halaman sebelumnya');
-    document.getElementById('notifications-close-text').textContent = en() ? 'Back' : 'Kembali';
+    listTitle.textContent = en() ? 'Store notifications' : 'Notifikasi Kedai';
     document.getElementById('notification-detail-back-text').textContent = en() ? 'Back to notifications' : 'Kembali ke senarai notifikasi';
     markAll.textContent = en() ? 'Mark all as read' : 'Tandakan semua telah dibaca';
     markAll.hidden = !unread;
@@ -186,9 +184,8 @@ export async function initNotifications() {
     selectedId = null;
     render();
     activate('notifications-tab');
-    close.focus();
+    listTitle.focus();
   });
-  close.addEventListener('click', () => { activate(previousTab); bell.focus(); });
   back.addEventListener('click', returnToList);
   detailLink.addEventListener('click', event => {
     if (!event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
