@@ -62,7 +62,10 @@ const navigationReady = feature('./esm/features/nav.js', async module => {
     });
   }
 });
-feature('./esm/features/notifications.js', module => module.initNotifications());
+feature('./esm/features/notifications.js', async module => {
+  await navigationReady;
+  await module.initNotifications();
+});
 feature('./esm/features/menu.js', async module => {
   await safe('menu', module.initMenu);
   await safe('menuLink', () => {
