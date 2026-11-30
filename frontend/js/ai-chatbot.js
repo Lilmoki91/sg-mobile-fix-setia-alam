@@ -847,6 +847,7 @@ async function initChatbot() {
   const hideChat = (restoreFocus = true) => {
     if (!windowElement.classList.contains("visible")) return;
     stopSpeaking(); input.blur(); windowElement.classList.remove("visible"); windowElement.inert = true;
+    windowElement.setAttribute("aria-hidden", "true");
     document.body.classList.remove("chatbot-open"); toggle.setAttribute("aria-expanded", "false");
     if (restoreFocus) toggle.focus({ preventScroll: true });
   };
@@ -1057,6 +1058,8 @@ async function initChatbot() {
     showChat();
   });
   closeButton?.addEventListener("click", () => hideChat());
+  // Tutup lapisan chatbot sebelum senarai notifikasi dipaparkan, tanpa mengalih fokus ke toggle.
+  window.addEventListener("store-notifications-open", () => hideChat(false));
   resetButton?.addEventListener("click", resetChat);
   document.addEventListener("keydown", (event) => { if (event.key === "Escape" && windowElement.classList.contains("visible")) { event.preventDefault(); hideChat(); } });
   document.querySelectorAll(".mobile-bottom-nav [data-nav]").forEach((link) => { link.addEventListener("click", () => hideChat(false)); });
