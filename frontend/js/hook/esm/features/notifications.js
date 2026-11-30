@@ -74,8 +74,13 @@ export async function initNotifications() {
     } catch (_) {}
     render();
   }
+  function syncDetailLayout() {
+    document.body.classList.toggle('notification-detail-open',
+      panel.classList.contains('active') && !detail.hidden);
+  }
   function activate(tab) {
     showTab(tab);
+    syncDetailLayout();
     document.querySelectorAll('.mobile-bottom-nav a[data-nav]').forEach(a => {
       a.classList.toggle('active', a.dataset.nav === tab);
     });
@@ -115,6 +120,7 @@ export async function initNotifications() {
     if (!selected) selectedId = null;
     listView.hidden = !!selected;
     detail.hidden = !selected;
+    syncDetailLayout();
     if (selected) {
       detailTitle.textContent = text(selected, 'title');
       detailMessage.textContent = text(selected, 'message');
@@ -199,7 +205,10 @@ export async function initNotifications() {
       else { activate(previousTab); bell.focus(); }
     }
   });
-  const tabObserver = new MutationObserver(() => bell.setAttribute('aria-expanded', String(panel.classList.contains('active'))));
+  const tabObserver = new MutationObserver(() => {
+    bell.setAttribute('aria-expanded', String(panel.classList.contains('active')));
+    syncDetailLayout();
+  });
   tabObserver.observe(panel, { attributes: true, attributeFilter: ['class'] });
   window.addEventListener('storage', event => {
     if (event.key === READ_KEY || event.key === null) { read = new Set(); loadRead(); render(); }
