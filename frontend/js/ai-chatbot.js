@@ -1060,6 +1060,12 @@ async function initChatbot() {
   closeButton?.addEventListener("click", () => hideChat());
   // Tutup lapisan chatbot sebelum senarai notifikasi dipaparkan, tanpa mengalih fokus ke toggle.
   window.addEventListener("store-notifications-open", () => hideChat(false));
+  // Fallback klik terus; fasa bubble membolehkan modul notifikasi membaca keadaan chatbot dahulu.
+  document.addEventListener("click", (event) => {
+    if (event.target instanceof Element && event.target.closest("#notifications-bell")) {
+      hideChat(false);
+    }
+  });
   resetButton?.addEventListener("click", resetChat);
   document.addEventListener("keydown", (event) => { if (event.key === "Escape" && windowElement.classList.contains("visible")) { event.preventDefault(); hideChat(); } });
   document.querySelectorAll(".mobile-bottom-nav [data-nav]").forEach((link) => { link.addEventListener("click", () => hideChat(false)); });
