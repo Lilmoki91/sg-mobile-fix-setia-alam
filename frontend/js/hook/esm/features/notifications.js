@@ -181,12 +181,17 @@ export async function initNotifications() {
     if (expiries.length) expiryTimer = setTimeout(render, Math.min(2147483647, Math.max(1, Math.min(...expiries) - Date.now() + 1)));
   }
   bell.addEventListener('click', () => {
-    if (panel.classList.contains('active')) {
+    // Semak sebelum acara menutup chatbot: tab aktif mungkin terlindung di belakangnya.
+    const chatbotWasOpen = document.getElementById('chatbot-window')?.classList.contains('visible') === true;
+    window.dispatchEvent(new Event('store-notifications-open'));
+    if (panel.classList.contains('active') && !chatbotWasOpen) {
       if (selectedId) returnToList();
       else { activate(previousTab); bell.focus(); }
       return;
     }
-    previousTab = document.querySelector('#main-content > .tab-content.active')?.id || 'home-tab';
+    if (!panel.classList.contains('active')) {
+      previousTab = document.querySelector('#main-content > .tab-content.active')?.id || 'home-tab';
+    }
     selectedId = null;
     render();
     activate('notifications-tab');
