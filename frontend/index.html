@@ -266,7 +266,17 @@
           </header>
           <p id="notifications-status" role="status" aria-live="polite">Memuatkan…</p>
           <button id="notifications-mark-all" type="button" hidden>Tandakan semua telah dibaca</button>
-          <ul id="notifications-list"></ul>
+          <div id="notifications-table-scroll" class="store-notification-table-scroll" role="region" aria-labelledby="notifications-title" tabindex="0" hidden>
+            <table class="store-notification-table" aria-labelledby="notifications-title">
+              <thead>
+                <tr>
+                  <th id="notifications-message-heading" scope="col">Mesej</th>
+                  <th id="notifications-status-heading" scope="col">Masa / Status</th>
+                </tr>
+              </thead>
+              <tbody id="notifications-list"></tbody>
+            </table>
+          </div>
         </div>
         <div id="notification-detail" hidden>
           <button id="notification-detail-back" type="button" class="store-notification-back">
