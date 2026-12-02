@@ -34,6 +34,8 @@ export async function initNotifications() {
   const listView = document.getElementById('notifications-list-view');
   const detail = document.getElementById('notification-detail');
   const list = document.getElementById('notifications-list');
+  const tableScroll = document.getElementById('notifications-table-scroll');
+  let listScrollTop = 0;
   const status = document.getElementById('notifications-status');
   const listTitle = document.getElementById('notifications-title');
   const back = document.getElementById('notification-detail-back');
@@ -103,7 +105,11 @@ export async function initNotifications() {
   markAll.addEventListener('click', () => { markRead(visibleItems()); listTitle.focus(); });
 
   function render() {
+    if (!listView.hidden && tableScroll) listScrollTop = tableScroll.scrollTop;
     const visible = visibleItems();
+    if (tableScroll) tableScroll.hidden = !visible.length;
+    document.getElementById('notifications-message-heading').textContent = en() ? 'Message' : 'Mesej';
+    document.getElementById('notifications-status-heading').textContent = en() ? 'Time / Status' : 'Masa / Status';
     const unread = visible.some(item => !read.has(readId(item)));
     dot.hidden = !unread;
     bell.setAttribute('aria-label', en() ? (unread ? 'Notifications: unread updates' : 'Notifications')
@@ -136,7 +142,10 @@ export async function initNotifications() {
     const focusedId = list.contains(document.activeElement) ? document.activeElement.dataset.notificationId : null;
     list.replaceChildren();
     for (const item of visible) {
-      const row = document.createElement('li');
+      const row = document.createElement('tr');
+      const messageCell = document.createElement('td');
+      const statusCell = document.createElement('td');
+      statusCell.className = 'store-notification-meta';
       const isTarget = item.type === 'stock' || item.type === 'service';
       const link = isTarget ? safeLink(item.link || (item.type === 'stock' ? '/phones' : '/servis')) : null;
       const content = document.createElement(link ? 'a' : 'button');
@@ -149,12 +158,21 @@ export async function initNotifications() {
       title.textContent = text(item, 'title');
       const message = document.createElement('p');
       message.className = 'store-notification-preview';
-      message.textContent = text(item, 'message');
+      const preview = text(item, 'message').replace(/\s+/g, ' ').trim();
+      message.textContent = preview.length > 100 ? `${preview.slice(0, 100)}…` : preview;
+      content.setAttribute('aria-label', `${text(item, 'title')} — ${en() ? 'Open notification' : 'Buka notifikasi'}`);
       const time = document.createElement('time');
       time.className = 'store-notification-time';
       time.dateTime = new Date(timestampMs(item.createdAt)).toISOString();
-      time.textContent = `${timeAgo(timestampMs(item.createdAt))} · ${permanent(item) ? (en() ? 'Permanent' : 'Kekal') : (en() ? '7 days' : '7 hari')} · ${isRead ? (en() ? 'Read' : 'Telah dibaca') : (en() ? 'Unread — click to read' : 'Belum dibaca — klik untuk baca')}`;
-      content.append(title, message, time);
+      time.textContent = timeAgo(timestampMs(item.createdAt));
+      const readStatus = document.createElement('span');
+      readStatus.className = `store-notification-read-status${isRead ? '' : ' is-unread'}`;
+      readStatus.textContent = isRead ? (en() ? 'Read' : 'Telah dibaca') : (en() ? 'Unread' : 'Belum dibaca');
+      const lifetime = document.createElement('span');
+      lifetime.className = 'store-notification-lifetime';
+      lifetime.textContent = permanent(item) ? (en() ? 'Permanent' : 'Kekal') : (en() ? '7 days' : '7 hari');
+      statusCell.append(time, readStatus, lifetime);
+      content.append(title, message);
       content.addEventListener('click', event => {
         if (isTarget) {
           markRead([item]);
@@ -170,9 +188,11 @@ export async function initNotifications() {
         window.scrollTo({ top: 0, behavior: 'smooth' });
         back.focus();
       });
-      row.append(content);
+      messageCell.append(content);
+      row.append(messageCell, statusCell);
       list.append(row);
     }
+    if (tableScroll && !selected) tableScroll.scrollTop = listScrollTop;
     if (focusedId && !selected) {
       [...list.querySelectorAll('[data-notification-id]')].find(node => node.dataset.notificationId === focusedId)?.focus({ preventScroll: true });
     }
