@@ -7,7 +7,8 @@
 #notifications-mark-all { margin-bottom: 16px; color: var(--primary-color); font-weight: 600; }
 .store-notification-table-scroll {
   --notification-surface: #fff;
-  --notification-heading: #f1f5f9;
+  --notification-heading: #dbeafe;
+  --notification-heading-text: #1e3a8a;
   --notification-hover: #eff6ff;
   --notification-border: #cbd5e1;
   max-height: 56vh;
@@ -22,7 +23,8 @@
 }
 html[data-theme="dark"] .store-notification-table-scroll {
   --notification-surface: #1f2937;
-  --notification-heading: #334155;
+  --notification-heading: #1e3a8a;
+  --notification-heading-text: #eff6ff;
   --notification-hover: #293b52;
   --notification-border: #475569;
 }
@@ -32,6 +34,7 @@ html[data-theme="dark"] .store-notification-table-scroll {
   top: 0;
   z-index: 1;
   background: var(--notification-heading);
+  color: var(--notification-heading-text);
   padding: 12px 14px;
   text-align: left;
   font-size: 13px;
