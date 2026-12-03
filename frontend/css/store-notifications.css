@@ -11,12 +11,7 @@
   --notification-heading-text: #1e3a8a;
   --notification-hover: #eff6ff;
   --notification-border: #cbd5e1;
-  max-height: 56vh;
-  max-height: 56dvh;
-  overflow-y: auto;
-  overflow-x: hidden;
-  overscroll-behavior-y: contain;
-  scrollbar-width: thin;
+  overflow: clip;
   border: 1px solid var(--notification-border);
   border-radius: 12px;
   background: var(--notification-surface);
@@ -30,9 +25,6 @@ html[data-theme="dark"] .store-notification-table-scroll {
 }
 .store-notification-table { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; color: var(--text-color); }
 .store-notification-table th {
-  position: sticky;
-  top: 0;
-  z-index: 1;
   background: var(--notification-heading);
   color: var(--notification-heading-text);
   padding: 12px 14px;
