@@ -157,6 +157,7 @@
     if (typeof window.reapplyServiceFilter === 'function') {
       window.reapplyServiceFilter();
     }
+    window.dispatchEvent(new Event('store-notification-cards-rendered'));
     openNotificationCard();
   }
 
