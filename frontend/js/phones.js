@@ -194,11 +194,13 @@
     $('phones-state').textContent = failed ? U.t('failed') : !loaded ? U.t('loading') : !products.length ? U.t('empty') : !matches.length ? U.t('noMatch') : `${matches.length} ${U.t('catalog')}`;
     $('phones-grid').replaceChildren(...matches.map(p => {
       const card = U.card(p), actions = U.node('div', undefined, 'phone-actions'), button = U.node('button', U.t('details'));
+      card.dataset.notificationPhoneId = p.id;
       button.type = 'button'; button.addEventListener('click', () => { selectedId = p.id; detail(p); dialog.showModal(); });
       actions.append(button);
       if (p.status === 'available' && p.stock > 0) actions.append(U.whatsapp(p));
       card.append(actions); return card;
     }));
+    window.dispatchEvent(new Event('store-notification-cards-rendered'));
     if (targeted) {
       openedNotificationTarget = targeted.id; selectedId = targeted.id;
       detail(targeted);
