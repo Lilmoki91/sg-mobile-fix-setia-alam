@@ -41,6 +41,27 @@ html[data-theme="dark"] .store-notification-table-scroll {
 .store-notification-row.is-unread { box-shadow: inset 3px 0 var(--primary-color); }
 .store-notification-row h3 { margin: 0; font-weight: 700; font-size: 15px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .store-notification-preview { margin: 5px 0 0; font-size: 13px; opacity: .75; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.store-notification-read-more { display: block; margin-top: 8px; font-size: 12px; font-weight: 700; color: var(--primary-color); }
+.store-card-notice {
+  display: block;
+  width: calc(100% - 32px);
+  margin: 0 16px 16px;
+  padding: 12px;
+  border: 1px solid #fbbf24;
+  border-radius: 12px;
+  background: #fef3c7;
+  color: #78350f;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.store-card-notice:hover { background: #fde68a; }
+.store-card-notice:focus-visible { outline: 3px solid #fbbf24; outline-offset: 3px; }
+html[data-theme="dark"] .store-card-notice { background: #451a03; color: #fef3c7; }
+html[data-theme="dark"] .store-card-notice:hover { background: #78350f; }
 .store-notification-table td.store-notification-meta { padding: 12px 14px; font-size: 11px; }
 .store-notification-meta .store-notification-time { margin: 0; font-size: 11px; }
 .store-notification-read-status, .store-notification-lifetime { display: block; margin-top: 4px; }
