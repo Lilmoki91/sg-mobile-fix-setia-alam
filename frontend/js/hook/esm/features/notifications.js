@@ -93,6 +93,57 @@ export async function initNotifications() {
     const row = [...list.querySelectorAll('[data-notification-id]')].find(node => node.dataset.notificationId === returnItemId);
     (row || listTitle).focus();
   }
+  function notificationLink(item) {
+    return safeLink(item.link || (item.type === 'stock' ? '/phones' : item.type === 'service' ? '/servis' : ''));
+  }
+  function openNotification(item) {
+    if (!panel.classList.contains('active')) {
+      previousTab = document.querySelector('#main-content > .tab-content.active')?.id || 'home-tab';
+    }
+    window.dispatchEvent(new Event('store-notifications-open'));
+    returnItemId = item.id;
+    selectedId = item.id;
+    markRead([item]);
+    activate('notifications-tab');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    back.focus({ preventScroll: true });
+  }
+  function syncCardNotices() {
+    const targets = new Map();
+    for (const item of visibleItems()) {
+      if (!['service', 'stock'].includes(item.type)) continue;
+      const link = notificationLink(item);
+      const id = link && new URL(link).searchParams.get('notificationTarget');
+      if (!id) continue;
+      const key = `${item.type}:${id}`;
+      if (!targets.has(key)) targets.set(key, []);
+      targets.get(key).push(item);
+    }
+    document.querySelectorAll('.service-card[data-service-id], [data-notification-phone-id]').forEach(card => {
+      const key = card.hasAttribute('data-service-id') ? `service:${card.dataset.serviceId}` : `stock:${card.dataset.notificationPhoneId}`;
+      const items = targets.get(key) || [];
+      card.querySelectorAll('.store-card-notice').forEach(button => {
+        if (!items.some(item => item.id === button.dataset.noticeId)) button.remove();
+      });
+      for (const item of items) {
+        let button = [...card.querySelectorAll('.store-card-notice')].find(node => node.dataset.noticeId === item.id);
+        if (!button) {
+          button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'store-card-notice';
+          button.dataset.noticeId = item.id;
+          button.addEventListener('click', event => {
+            event.stopPropagation();
+            const current = visibleItems().find(value => value.id === item.id);
+            if (current) openNotification(current);
+          });
+          card.append(button);
+        }
+        button.textContent = `${en() ? 'Read admin message' : 'Baca mesej admin'}: ${text(item, 'title')}`;
+      }
+    });
+  }
+  window.addEventListener('store-notification-cards-rendered', syncCardNotices);
   function followLink(link) {
     const url = new URL(link);
     const tab = url.hash.slice(1);
@@ -107,6 +158,7 @@ export async function initNotifications() {
   function render() {
     if (!listView.hidden && tableScroll) listScrollTop = tableScroll.scrollTop;
     const visible = visibleItems();
+    syncCardNotices();
     if (tableScroll) tableScroll.hidden = !visible.length;
     document.getElementById('notifications-message-heading').textContent = en() ? 'Message' : 'Mesej';
     document.getElementById('notifications-status-heading').textContent = en() ? 'Time / Status' : 'Masa / Status';
@@ -132,11 +184,13 @@ export async function initNotifications() {
       detailMessage.textContent = text(selected, 'message');
       detailTime.dateTime = new Date(timestampMs(selected.createdAt)).toISOString();
       detailTime.textContent = timeAgo(timestampMs(selected.createdAt));
-      const link = safeLink(selected.link);
+      const link = notificationLink(selected);
       detailLink.hidden = !link;
       if (link) detailLink.href = link;
       else detailLink.removeAttribute('href');
-      detailLink.textContent = en() ? 'Open related link' : 'Buka pautan berkaitan';
+      detailLink.textContent = selected.type === 'service' ? (en() ? 'View service' : 'Lihat servis berkaitan')
+        : selected.type === 'stock' ? (en() ? 'View phone' : 'Lihat telefon berkaitan')
+          : (en() ? 'Open related link' : 'Buka pautan berkaitan');
     }
     // Kekalkan fokus pada item semasa kemas kini masa/bahasa/data.
     const focusedId = list.contains(document.activeElement) ? document.activeElement.dataset.notificationId : null;
@@ -146,14 +200,11 @@ export async function initNotifications() {
       const messageCell = document.createElement('td');
       const statusCell = document.createElement('td');
       statusCell.className = 'store-notification-meta';
-      const isTarget = item.type === 'stock' || item.type === 'service';
-      const link = isTarget ? safeLink(item.link || (item.type === 'stock' ? '/phones' : '/servis')) : null;
-      const content = document.createElement(link ? 'a' : 'button');
+      const content = document.createElement('button');
       const isRead = read.has(readId(item));
       content.className = `store-notification-row${isRead ? '' : ' is-unread'}`;
       content.dataset.notificationId = item.id;
-      if (link) content.href = link;
-      else content.type = 'button';
+      content.type = 'button';
       const title = document.createElement('h3');
       title.textContent = text(item, 'title');
       const message = document.createElement('p');
@@ -172,22 +223,11 @@ export async function initNotifications() {
       lifetime.className = 'store-notification-lifetime';
       lifetime.textContent = permanent(item) ? (en() ? 'Permanent' : 'Kekal') : (en() ? '7 days' : '7 hari');
       statusCell.append(time, readStatus, lifetime);
-      content.append(title, message);
-      content.addEventListener('click', event => {
-        if (isTarget) {
-          markRead([item]);
-          if (link && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
-            event.preventDefault();
-            followLink(link);
-          }
-          return;
-        }
-        returnItemId = item.id;
-        selectedId = item.id;
-        markRead([item]);
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-        back.focus();
-      });
+      const readMore = document.createElement('span');
+      readMore.className = 'store-notification-read-more';
+      readMore.textContent = en() ? 'Read full message →' : 'Baca mesej penuh →';
+      content.append(title, message, readMore);
+      content.addEventListener('click', () => openNotification(item));
       messageCell.append(content);
       row.append(messageCell, statusCell);
       list.append(row);
@@ -245,6 +285,7 @@ export async function initNotifications() {
   window.addEventListener('pagehide', event => {
     if (event.persisted) return;
     unsubscribe?.(); clearTimeout(expiryTimer); clearInterval(timer); observer.disconnect(); tabObserver.disconnect();
+    window.removeEventListener('store-notification-cards-rendered', syncCardNotices);
   });
   try {
     const { collection, query, where, onSnapshot } = await window.ensureFirestoreFns();
