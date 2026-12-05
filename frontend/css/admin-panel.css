@@ -11,6 +11,88 @@ body:has(#admin-dashboard) .floating {
   display: none !important;
 }
 
+/* ===== NOTIFICATION COMPOSER ===== */
+body.admin-notice-open {
+  overflow: hidden;
+}
+.phone-dialog.admin-notice-dialog {
+  width: min(94vw, 640px);
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+}
+.admin-notice-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+.admin-notice-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+  padding: 16px 20px;
+  border-bottom: 1px solid #cbd5e1;
+}
+.admin-notice-header h2 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.35;
+}
+.admin-notice-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #e2e8f0;
+  color: #0f172a;
+  font-size: 30px;
+  line-height: 1;
+  cursor: pointer;
+}
+.admin-notice-close:hover {
+  background: #fecaca;
+}
+.admin-notice-close:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+.admin-notice-dialog .admin-notice-form {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 20px;
+  scroll-padding-block: 20px;
+}
+.admin-notice-form input,
+.admin-notice-form textarea {
+  background: #fff;
+  color: #0f172a;
+  font-size: 16px;
+}
+.admin-notice-form [role="status"] {
+  overflow-wrap: anywhere;
+}
+.admin-notice-dialog button:disabled {
+  opacity: .5;
+  cursor: wait;
+}
+html[data-theme="dark"] .admin-notice-form input,
+html[data-theme="dark"] .admin-notice-form textarea {
+  background: #0f172a;
+  color: #f8fafc;
+  border-color: #475569;
+}
+
 /* ===== ADMIN PANEL BASE ===== */
 .admin-card {
   background: white;
