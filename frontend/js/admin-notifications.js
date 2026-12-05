@@ -30,7 +30,7 @@
   }
   function translate() {
     el('heading').textContent = t('Notifikasi sementara — 7 hari', 'Temporary notification — 7 days');
-    el('help').textContent = t('Klik notifikasi akan membuka kad ini. Notifikasi disembunyikan selepas 7 hari; TTL atau panel admin memadam rekod tamat tempoh.', 'Clicking the notification opens this card. It is hidden after 7 days; TTL or the admin panel deletes expired records.');
+    el('help').textContent = t('Pelanggan boleh membaca mesej penuh melalui loceng notifikasi atau butang Baca mesej admin pada kad, kemudian memilih Lihat servis/telefon berkaitan. Notifikasi disembunyikan selepas 7 hari; TTL atau panel admin memadam rekod tamat tempoh.', 'Customers can read the full message from the notification bell or the Read admin message button on the card, then choose View service/phone. It is hidden after 7 days; TTL or the admin panel deletes expired records.');
     el('title').textContent = t('Tajuk (BM)', 'Title (BM)');
     el('message').textContent = t('Mesej (BM)', 'Message (BM)');
     el('titleEn').textContent = t('Tajuk (EN, pilihan)', 'Title (EN, optional)');
