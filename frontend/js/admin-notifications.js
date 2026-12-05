@@ -4,9 +4,13 @@
   const t = (ms, en) => document.documentElement.lang === 'en' ? en : ms;
   let target = null, busy = false;
   const dialog = document.createElement('dialog');
-  dialog.className = 'phone-dialog';
-  dialog.innerHTML = `<form class="space-y-4 p-5">
-    <h2 class="text-lg font-bold" data-notice="heading"></h2>
+  dialog.className = 'phone-dialog admin-notice-dialog';
+  dialog.setAttribute('aria-labelledby', 'admin-notice-heading');
+  dialog.innerHTML = `<header class="admin-notice-header">
+    <h2 id="admin-notice-heading" data-notice="heading"></h2>
+    <button type="button" class="admin-notice-close" data-notice="close" autofocus><span aria-hidden="true">&times;</span></button>
+  </header>
+  <form class="admin-notice-form space-y-4 p-5">
     <p class="text-sm" data-notice="help"></p>
     <label class="block"><span data-notice="title"></span><input name="title" maxlength="120" required class="w-full border rounded-xl px-4 py-2"></label>
     <label class="block"><span data-notice="message"></span><textarea name="message" maxlength="1000" rows="4" required class="w-full border rounded-xl px-4 py-2"></textarea></label>
@@ -35,9 +39,14 @@
     if (noticeStatus) el('status').textContent = t(...noticeStatus) + statusDetail;
     el('send').textContent = t('Hantar Notifikasi', 'Send Notification');
     el('cancel').textContent = t('Batal', 'Cancel');
+    el('close').setAttribute('aria-label', t('Tutup notifikasi', 'Close notification'));
+    el('close').title = t('Tutup notifikasi', 'Close notification');
   }
-  el('cancel').addEventListener('click', () => { if (!busy) dialog.close(); });
+  const closeDialog = () => { if (!busy) dialog.close(); };
+  el('cancel').addEventListener('click', closeDialog);
+  el('close').addEventListener('click', closeDialog);
   dialog.addEventListener('cancel', event => { if (busy) event.preventDefault(); });
+  dialog.addEventListener('close', () => document.body.classList.remove('admin-notice-open'));
   form.addEventListener('submit', async event => {
     event.preventDefault();
     if (busy || !target) return;
@@ -45,7 +54,7 @@
     const titleEn = form.elements.titleEn.value.trim(), messageEn = form.elements.messageEn.value.trim();
     if (!title || !message || title.length > 120 || message.length > 1000 || titleEn.length > 120 || messageEn.length > 1000) return;
     busy = true;
-    el('send').disabled = true; el('cancel').disabled = true;
+    el('send').disabled = true; el('cancel').disabled = true; el('close').disabled = true;
     setStatus('Menghantar…', 'Sending…');
     try {
       if (window.sgmAuth?.current?.role !== 'admin') throw new Error(t('Sila log masuk sebagai admin.', 'Please sign in as an admin.'));
@@ -64,7 +73,7 @@
       setStatus('Notifikasi 7 hari berjaya dihantar.', '7-day notification sent.');
     } catch (error) {
       setStatus('Gagal menghantar: ', 'Unable to send: ', error.message);
-    } finally { busy = false; el('send').disabled = false; el('cancel').disabled = false; }
+    } finally { busy = false; el('send').disabled = false; el('cancel').disabled = false; el('close').disabled = false; }
   });
   window.StoreNotificationAdmin = {
     open(type, id, title, message, titleEn = '', messageEn = '') {
@@ -76,7 +85,9 @@
       form.elements.messageEn.value = String(messageEn || '').slice(0, 1000);
       el('status').textContent = '';
       if (!dialog.open) dialog.showModal();
-      form.elements.title.focus();
+      document.body.classList.add('admin-notice-open');
+      form.scrollTop = 0;
+      el('close').focus({ preventScroll: true });
     },
     label: () => t('Notifikasi 7 hari', '7-day notification')
   };
