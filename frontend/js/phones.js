@@ -114,7 +114,10 @@
   const host = $('phones-tab');
   // Admin hanya menggunakan utiliti bersama; jangan muat fragmen pelanggan.
   if (!host || !host.hasAttribute('data-phones-module')) return;
-  const fragmentUrl = new URL('phones.html', document.currentScript?.src || document.baseURI);
+  const scriptUrl = document.currentScript?.src;
+  const fragmentUrl = scriptUrl
+    ? new URL('../phones.html', scriptUrl)
+    : new URL('phones.html', document.baseURI);
   async function fetchContent(url, format) {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 45000);
@@ -146,14 +149,12 @@
     modulePromise = Promise.resolve().then(async () => {
       host.setAttribute('aria-busy', 'true');
       try {
-        // Gunakan HTML sedia ada; fetch hanya untuk shell lama yang masih kosong.
-        if (!host.querySelector('#phones-grid') || !host.querySelector('#phone-detail')) {
-          moduleState('moduleLoading');
-          const template = document.createElement('template');
-          template.innerHTML = await fetchContent(fragmentUrl, 'text');
-          if (!template.content.querySelector('#phones-grid') || !template.content.querySelector('#phone-detail')) throw new Error('invalid phones fragment');
-          host.replaceChildren(template.content);
-        }
+        // phones.html ialah satu-satunya sumber rangka paparan jualan.
+        moduleState('moduleLoading');
+        const template = document.createElement('template');
+        template.innerHTML = await fetchContent(fragmentUrl, 'text');
+        if (!template.content.querySelector('#phones-grid') || !template.content.querySelector('#phone-detail')) throw new Error('invalid phones fragment');
+        host.replaceChildren(template.content);
         initClient(); ready = true; updateLanguage();
         return true;
       } catch (error) {
