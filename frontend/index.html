@@ -81,49 +81,46 @@
   <style>
     html.auth-locked body > :not(#auth-overlay):not(script):not(style) { visibility: hidden !important; }
 
-    /* Saiz dot eksplisit, tanpa bergantung pada kelas Tailwind dinamik. */
+    /* Sama seperti dot galeri/testimoni: h-2, w-2/w-5, gap-2. */
     #socialDotsContainer {
       display: flex;
       justify-content: center;
       align-items: center;
-      gap: 4px;
-      min-height: 28px;
-      margin-top: 16px;
+      gap: 0.5rem;
+      margin-top: 1rem;
     }
     #socialDotsContainer .social-scroll-dot {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex: 0 0 28px;
-      width: 28px;
-      height: 28px;
+      position: relative;
+      display: block;
+      flex: 0 0 auto;
+      width: 0.5rem;
+      height: 0.5rem;
       padding: 0;
       border: 0;
-      background: transparent;
-      cursor: pointer;
-    }
-    #socialDotsContainer .social-scroll-dot::before {
-      content: '';
-      width: 10px;
-      height: 10px;
       border-radius: 999px;
-      background: #94a3b8;
-      transition: width 180ms ease, background-color 180ms ease;
+      background: #d1d5db;
+      cursor: pointer;
+      transition: width 300ms ease, background-color 300ms ease;
     }
-    #socialDotsContainer .social-scroll-dot[aria-current="true"]::before {
-      width: 24px;
+    #socialDotsContainer .social-scroll-dot:hover {
+      background: #9ca3af;
+    }
+    #socialDotsContainer .social-scroll-dot[aria-current="true"] {
+      width: 1.25rem;
       background: #2563eb;
     }
-    html[data-theme="dark"] #socialDotsContainer .social-scroll-dot[aria-current="true"]::before {
-      background: #38bdf8;
+    /* Luaskan kawasan sentuhan menegak tanpa mengubah jarak visual. */
+    #socialDotsContainer .social-scroll-dot::before {
+      content: '';
+      position: absolute;
+      inset: -8px 0;
     }
     #socialDotsContainer .social-scroll-dot:focus-visible {
-      outline: 2px solid #38bdf8;
+      outline: 2px solid #2563eb;
       outline-offset: 2px;
-      border-radius: 999px;
     }
     @media (prefers-reduced-motion: reduce) {
-      #socialDotsContainer .social-scroll-dot::before { transition: none; }
+      #socialDotsContainer .social-scroll-dot { transition: none; }
     }
   </style>
 
@@ -504,7 +501,7 @@
       <!-- Titik dijana secara dinamik oleh JavaScript -->
     </div>
 
-    <div class="text-center mt-6 text-gray-500 text-sm">
+    <div class="text-center mt-3 text-gray-500 text-sm">
       <p class="hidden md:block" data-i18n-key="GalleryScrollDesktop">Gunakan mouse wheel atau scroll horizontal</p>
       <p class="md:hidden" data-i18n-key="GalleryScrollMobile">Scroll ke kiri atau kanan untuk melihat lebih banyak</p>
     </div>
