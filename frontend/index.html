@@ -78,7 +78,54 @@
   <link rel="stylesheet" href="css/profile.css">
   <link rel="stylesheet" href="css/booking-notifications.css">
   <link rel="stylesheet" href="css/store-notifications.css">
-  <style>html.auth-locked body > :not(#auth-overlay):not(script):not(style) { visibility: hidden !important; }</style>
+  <style>
+    html.auth-locked body > :not(#auth-overlay):not(script):not(style) { visibility: hidden !important; }
+
+    /* Saiz dot eksplisit, tanpa bergantung pada kelas Tailwind dinamik. */
+    #socialDotsContainer {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 4px;
+      min-height: 28px;
+      margin-top: 16px;
+    }
+    #socialDotsContainer .social-scroll-dot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 28px;
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+    #socialDotsContainer .social-scroll-dot::before {
+      content: '';
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: #94a3b8;
+      transition: width 180ms ease, background-color 180ms ease;
+    }
+    #socialDotsContainer .social-scroll-dot[aria-current="true"]::before {
+      width: 24px;
+      background: #2563eb;
+    }
+    html[data-theme="dark"] #socialDotsContainer .social-scroll-dot[aria-current="true"]::before {
+      background: #38bdf8;
+    }
+    #socialDotsContainer .social-scroll-dot:focus-visible {
+      outline: 2px solid #38bdf8;
+      outline-offset: 2px;
+      border-radius: 999px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #socialDotsContainer .social-scroll-dot::before { transition: none; }
+    }
+  </style>
 
   <!-- CDN KAD BERGAMBAR -->
   <!-- Primary Meta Tags -->
