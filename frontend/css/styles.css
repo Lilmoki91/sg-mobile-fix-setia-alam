@@ -68,6 +68,8 @@ button {
 #service-search {
   font-size: 15px;
   min-height: 48px;
+  min-width: 0;
+  flex: 1 1 auto;
   background: transparent;
 }
 
@@ -127,9 +129,40 @@ html[data-theme="dark"] .filter-pyramid .relative > .absolute:first-child {
   color: #6b7280;
 }
 
-/* Butang kosongkan carian */
-#clear-search:hover i {
-  color: #dc2626;
+/* X merah kekal jelas pada skrin sentuh dan tidak bergantung pada ikon CDN. */
+#service-search + #clear-search {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  margin-right: 6px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #ef4444 !important;
+  cursor: pointer;
+}
+#service-search + #clear-search[hidden] {
+  display: none !important;
+}
+#service-search + #clear-search:hover {
+  color: #dc2626 !important;
+  background: rgba(239, 68, 68, 0.12);
+}
+#clear-search:focus-visible,
+#services-tab .filter-btn:focus-visible {
+  outline: 2px solid #60a5fa;
+  outline-offset: 3px;
+}
+#services-tab .filter-btn[aria-pressed="true"] {
+  outline: 2px solid #60a5fa;
+  outline-offset: 3px;
+}
+#cardsContainer .service-card[hidden] {
+  display: none !important;
 }
 
 .service-card.matched {
