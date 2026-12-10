@@ -7,6 +7,36 @@
   'use strict';
 
   let servicesCache = [];
+  let servicesStarted = false;
+
+  // Jenis Firebase tidak semuanya sama dengan awalan kunci translations.js.
+  const translationKeys = {
+    battery: ['Battery', 'WhatsAppBattery'], camera: ['Camera', 'WhatsAppCamera'],
+    casing: ['Casing', 'WhatsAppCasing'], charging: ['ChargingPort', 'WhatsAppCharging'],
+    diagnostic: ['Diagnostic', 'WhatsAppDiagnostic'], speaker: ['Speaker', 'WhatsAppSpeaker'],
+    power: ['PowerButton', 'WhatsAppPower'], screen: ['Screen', 'WhatsAppScreen'],
+    software: ['Software', 'WhatsAppSoftware'], tablet: ['Tablet', 'WhatsAppTablet'],
+    water: ['WaterDamage', 'WhatsAppWater'], button: ['ButtonOriginal', 'WhatsAppButton'],
+    backglass: ['Backglass', 'WhatsAppBackglass'], watch: ['iWatch', 'WhatsAppWatch'],
+    faceid: ['FaceID', 'WhatsAppFaceID'], motherboard: ['Motherboard', 'WhatsAppMotherboard'],
+    screencolor: ['ScreenColor', 'WhatsAppScreenColor'], genuine: ['GenuinePart', 'WhatsAppGenuine']
+  };
+
+  function localizedService(service, lang) {
+    const t = window.translations?.[lang] || {};
+    const [prefix, whatsappKey] = translationKeys[String(service.type || '').toLowerCase()] || [];
+    const suffix = lang === 'en' ? 'En' : 'Ms';
+    const other = lang === 'en' ? 'Ms' : 'En';
+    const text = value => typeof value === 'string' ? value.trim() : '';
+    // Utamakan kandungan admin; guna kamus jika medan bahasa tersebut kosong.
+    const title = text(service[`title${suffix}`]) || t[`${prefix}Title`] || text(service[`title${other}`]);
+    const desc = text(service[`desc${suffix}`]) || t[`${prefix}Desc`] || text(service[`desc${other}`]);
+    const whatsapp = text(service[`whatsapp${suffix}`])
+      || (lang === 'ms' ? text(service.whatsapp) : '')
+      || t[whatsappKey]
+      || (lang === 'en' ? `Hi 👋, I would like to ask about ${title}.` : `Hai 👋, saya ingin bertanya tentang ${title}.`);
+    return { title, desc, whatsapp };
+  }
 
   const iconMap = {
     battery: 'fas fa-battery-full', camera: 'fas fa-camera', casing: 'fas fa-mobile-alt',
@@ -71,13 +101,12 @@
   }
 
   function createServiceCard(service, index) {
-    const lang = document.documentElement.lang || 'ms';
-    const title = lang === 'en' ? (service.titleEn || service.titleMs) : (service.titleMs || service.titleEn);
-    const desc = lang === 'en' ? (service.descEn || service.descMs) : (service.descMs || service.descEn);
+    const lang = document.documentElement.lang === 'en' ? 'en' : 'ms';
+    const { title, desc, whatsapp } = localizedService(service, lang);
     const gradient = getGradientClass(service.type);
     const icon = getIconClass(service.type);
     const price = formatPrice(service.price);
-    const whatsAppMsg = encodeURIComponent(service.whatsapp || '👋 hi saya ingin tanya tentang servis ini');
+    const whatsAppMsg = encodeURIComponent(whatsapp);
     const whatsappHref = `https://wa.me/60122626434?text=${whatsAppMsg}`;
     const whatsappId = `whatsapp-service-${index}`;
     
@@ -90,16 +119,21 @@
     card.dataset.category = service.category || '';
     card.dataset.title = (title || '').toLowerCase();
     card.dataset.desc = (desc || '').toLowerCase();
+    card.dataset.search = ['ms', 'en'].flatMap(language => {
+      const content = localizedService(service, language);
+      return [content.title, content.desc];
+    }).concat(service.category || '', service.type || '',
+      (service.category || '').includes('aksesori') ? 'accessories' : '').join(' ');
     card.innerHTML = `
       <div class="p-5">
         <div class="flex justify-between items-start mb-3">
           <div class="w-12 h-12 rounded-xl bg-black/20 flex items-center justify-center">
             <i class="${icon} text-white text-xl"></i>
           </div>
-          <span class="bg-black/20 text-white px-3 py-1 rounded-full text-sm font-bold">${price}</span>
+          <span class="bg-black/20 text-white px-3 py-1 rounded-full text-sm font-bold service-card-price"></span>
         </div>
-        <h3 class="text-lg font-bold text-white mb-2 service-card-title">${title || ''}</h3>
-        <p class="text-white/90 text-sm mb-4 service-card-desc">${desc || ''}</p>
+        <h3 class="text-lg font-bold text-white mb-2 service-card-title"></h3>
+        <p class="text-white/90 text-sm mb-4 service-card-desc"></p>
         <div class="flex items-center justify-between gap-2">
           <a href="${whatsappHref}" id="${whatsappId}" target="_blank" rel="noopener noreferrer"
              class="inline-flex items-center bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-full text-sm font-bold transition hover:scale-105">
@@ -109,6 +143,9 @@
         </div>
       </div>
     `;
+    card.querySelector('.service-card-title').textContent = title;
+    card.querySelector('.service-card-desc').textContent = desc;
+    card.querySelector('.service-card-price').textContent = price;
     return card;
   }
 
@@ -143,6 +180,8 @@
     }
 
     servicesCache = services || [];
+    window.servicesCache = servicesCache;
+    const scrollLeft = container.scrollLeft;
     container.innerHTML = '';
 
     const activeServices = servicesCache.filter(s => s.active !== false);
@@ -157,11 +196,23 @@
     if (typeof window.reapplyServiceFilter === 'function') {
       window.reapplyServiceFilter();
     }
+    container.scrollLeft = scrollLeft;
     window.dispatchEvent(new Event('store-notification-cards-rendered'));
     openNotificationCard();
   }
 
+  // Tukar bahasa daripada cache, bukan membuka langganan Firebase baharu.
+  const languageObserver = new MutationObserver(() => {
+    if (servicesStarted) renderServices(servicesCache);
+  });
+  languageObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+
   function initDynamicServices() {
+    if (servicesStarted) {
+      renderServices(servicesCache);
+      return;
+    }
+    servicesStarted = true;
     if (typeof window.startServicesListener === 'function') {
       window.startServicesListener((services) => {
         renderServices(services);
