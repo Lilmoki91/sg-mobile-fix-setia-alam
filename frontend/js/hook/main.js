@@ -109,9 +109,8 @@ feature('./esm/features/facebook-overlay.js', async module => {
   }
 });
 feature('./esm/features/social-dot.js', module => module.initSocialDots());
-const filtersReady = feature('./esm/features/filter.js?v=4', async module => {
-  await languageReady;
-  await safe('serviceFilters', module.initServiceFilters);
+const filtersReady = feature('./esm/features/filter.js?v=5', module => {
+  return safe('serviceFilters', module.initServiceFilters);
 });
 feature('./esm/features/pwa.js', async module => {
   // L'enregistrement du service worker ne doit pas bloquer le bouton installer.
