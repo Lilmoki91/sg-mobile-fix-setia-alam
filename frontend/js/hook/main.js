@@ -109,7 +109,7 @@ feature('./esm/features/facebook-overlay.js', async module => {
   }
 });
 feature('./esm/features/social-dot.js', module => module.initSocialDots());
-const filtersReady = feature('./esm/features/filter.js', async module => {
+const filtersReady = feature('./esm/features/filter.js?v=4', async module => {
   await languageReady;
   await safe('serviceFilters', module.initServiceFilters);
 });
