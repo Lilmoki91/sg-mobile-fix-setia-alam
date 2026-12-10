@@ -71,7 +71,7 @@
   <script src="https://unpkg.com/lucide@latest"></script>
 
 <!-- 📌 css acsess 📌 -->
-  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/styles.css?v=5">
   <link rel="stylesheet" href="css/ai-chatbot.css">
   <link rel="stylesheet" href="css/phones.css">
   <link rel="stylesheet" href="css/auth.css">
@@ -629,12 +629,15 @@
         <i class="fas fa-search text-lg"></i>
       </span>
       <input type="text" id="service-search" placeholder="Cari perkhidmatan..." class="w-full py-3 px-3 text-sm text-gray-700 dark:text-gray-100 bg-transparent border-none focus:ring-0 focus:outline-none placeholder-gray-400" autocomplete="off">
-      <button id="clear-search" class="hidden pr-4 text-gray-400 hover:text-red-500 transition" type="button" aria-label="Kosongkan carian">
-        <i class="fas fa-times-circle"></i>
+      <button id="clear-search" type="button" aria-label="Kosongkan carian" aria-controls="service-search" hidden>
+        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <circle cx="12" cy="12" r="11" fill="currentColor"/>
+          <path d="m8 8 8 8m0-8-8 8" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
       </button>
     </div>
   </div>
-  <p class="text-center text-xs text-gray-500 mt-2" id="search-status"></p>
+  <p class="text-center text-xs text-gray-500 mt-2" id="search-status" role="status" aria-live="polite"></p>
 </div>
 </div>
             </div>
@@ -1069,12 +1072,12 @@
   <script src="js/shop-hours.js" defer></script>
   <script src="js/booking-ui.js" defer></script>
   <script src="js/services-firebase.js" defer></script>
-  <script src="js/services-ui.js?v=4" defer></script>
+  <script src="js/services-ui.js?v=5" defer></script>
   <script src="js/ai-chatbot.js" defer></script>
   <script src="js/phones.js" defer></script>
 
   <!-- 📌 MAIN.JS (Dimuatkan paling akhir) 📌 -->
-  <script type="module" src="js/hook/main.js?v=4"></script>
+  <script type="module" src="js/hook/main.js?v=5"></script>
 </body>
 </html>
 <!-- =============================================== -->
