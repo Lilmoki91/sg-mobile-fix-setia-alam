@@ -9,6 +9,99 @@
   let servicesCache = [];
   let servicesStarted = false;
 
+  // Kawalan asas mesti berfungsi walaupun import modul lain lewat atau gagal.
+  function initServiceFilters() {
+    const container = document.getElementById('cardsContainer');
+    if (!container || container.dataset.filtersReady === 'true') return;
+    const buttons = document.querySelectorAll('#services-tab .filter-btn');
+    const input = document.getElementById('service-search');
+    const clear = document.getElementById('clear-search');
+    const counter = document.getElementById('visibleCount');
+    const status = document.getElementById('search-status');
+    let category = 'all';
+    const normalize = value => String(value || '').normalize('NFKC').toLowerCase().replace(/\s+/g, ' ').trim();
+
+    function applyFilter() {
+      const query = normalize(input?.value);
+      const terms = query.split(' ').filter(Boolean);
+      let count = 0;
+      container.querySelectorAll('.service-card').forEach(card => {
+        const categories = normalize(card.dataset.category).split(/[\s,;]+/);
+        const text = normalize(card.dataset.search || [
+          card.dataset.title, card.dataset.desc, card.dataset.category,
+          card.querySelector('.service-card-title')?.textContent,
+          card.querySelector('.service-card-desc')?.textContent
+        ].join(' '));
+        const visible = (category === 'all' || categories.includes(category))
+          && terms.every(term => text.includes(term));
+        card.hidden = !visible;
+        card.classList.toggle('hidden', !visible);
+        card.style.display = visible ? '' : 'none';
+        if (visible) count++;
+      });
+      buttons.forEach(button => {
+        const active = button.dataset.filter === category;
+        button.classList.toggle('active', active);
+        button.setAttribute('aria-pressed', String(active));
+      });
+      const en = document.documentElement.lang === 'en';
+      const t = window.translations?.[en ? 'en' : 'ms'] || {};
+      if (counter) counter.textContent = count;
+      if (input) {
+        input.placeholder = t.SearchPlaceholder || (en ? 'Search services...' : 'Cari perkhidmatan...');
+        input.setAttribute('aria-label', en ? 'Search services' : 'Cari perkhidmatan');
+      }
+      if (clear) {
+        clear.hidden = !input?.value.length;
+        clear.classList.toggle('hidden', clear.hidden);
+        clear.setAttribute('aria-label', en ? 'Clear search' : 'Kosongkan carian');
+      }
+      if (status) {
+        const empty = t.SearchResultNone || (en ? 'No services found.' : 'Tiada perkhidmatan dijumpai.');
+        status.textContent = query
+          ? (count ? `${count} ${t.SearchStatus || (en ? 'results found for' : 'keputusan ditemui untuk')} "${input.value.trim()}"` : empty)
+          : (category !== 'all' && !count ? empty : '');
+      }
+    }
+
+    function onFilter() {
+      applyFilter();
+      container.scrollLeft = 0;
+    }
+    function clearSearch() {
+      if (input) input.value = '';
+      onFilter();
+      input?.focus();
+    }
+    input?.addEventListener('input', onFilter);
+    input?.addEventListener('change', onFilter);
+    input?.addEventListener('keydown', event => {
+      if (event.key === 'Escape') { event.preventDefault(); clearSearch(); }
+      if (event.key === 'Enter') { event.preventDefault(); onFilter(); }
+    });
+    clear?.addEventListener('click', clearSearch);
+    buttons.forEach(button => {
+      button.type = 'button';
+      button.addEventListener('click', () => {
+        category = normalize(button.dataset.filter) || 'all';
+        onFilter();
+      });
+    });
+    window.reapplyServiceFilter = applyFilter;
+    new MutationObserver(applyFilter).observe(document.documentElement, {
+      attributes: true, attributeFilter: ['lang']
+    });
+    container.dataset.filtersReady = 'true';
+    applyFilter();
+  }
+
+  window.initServiceFilters = initServiceFilters;
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initServiceFilters, { once: true });
+  } else {
+    initServiceFilters();
+  }
+
   // Jenis Firebase tidak semuanya sama dengan awalan kunci translations.js.
   const translationKeys = {
     battery: ['Battery', 'WhatsAppBattery'], camera: ['Camera', 'WhatsAppCamera'],
@@ -171,6 +264,7 @@
   window.addEventListener('store-notification-target', () => { openedTarget = ''; openNotificationCard(); });
 
   function renderServices(services) {
+    initServiceFilters();
     const container = document.getElementById('serviceScrollContainer') || document.getElementById('cardsContainer');
     const counter = document.getElementById('visibleCount');
     
