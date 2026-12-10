@@ -77,7 +77,11 @@
     input?.addEventListener('change', onFilter);
     input?.addEventListener('keydown', event => {
       if (event.key === 'Escape') { event.preventDefault(); clearSearch(); }
-      if (event.key === 'Enter') { event.preventDefault(); onFilter(); }
+      if (event.key === 'Enter' && !event.isComposing) {
+        event.preventDefault();
+        onFilter();
+        input.blur();
+      }
     });
     clear?.addEventListener('click', clearSearch);
     buttons.forEach(button => {
