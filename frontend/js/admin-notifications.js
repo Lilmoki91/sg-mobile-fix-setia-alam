@@ -8,7 +8,7 @@
   dialog.setAttribute('aria-labelledby', 'admin-notice-heading');
   dialog.innerHTML = `<header class="admin-notice-header">
     <h2 id="admin-notice-heading" data-notice="heading"></h2>
-    <button type="button" class="admin-notice-close" data-notice="close" autofocus><span aria-hidden="true">&times;</span></button>
+    <button type="button" class="admin-notice-close" data-notice="close" autofocus><svg aria-hidden="true" focusable="false" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   </header>
   <form class="admin-notice-form space-y-4 p-5">
     <p class="text-sm" data-notice="help"></p>
