@@ -90,7 +90,40 @@ html[data-theme="dark"] .store-card-notice:hover { background: #78350f; }
 .store-notification-article { margin-top: 20px; padding: 24px; border: 1px solid var(--border-color); border-radius: 16px; background: var(--card-bg); overflow-wrap: anywhere; }
 #notification-detail-title { font-size: 24px; font-weight: 700; }
 #notification-detail-message { margin-top: 24px; white-space: pre-wrap; line-height: 1.8; }
-#notification-detail-link { display: inline-block; margin-top: 24px; color: var(--primary-color); text-decoration: underline; }
+#notification-detail-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: 56px;
+  padding: 16px 24px;
+  border: 1px solid #2563eb;
+  border-radius: 999px;
+  background: #2563eb;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.5;
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  box-shadow: 0 6px 20px rgba(37, 99, 235, .25);
+  transition: background-color 180ms ease, box-shadow 180ms ease;
+}
+#notification-detail-link:hover { background: #1d4ed8; box-shadow: 0 8px 24px rgba(37, 99, 235, .35); }
+#notification-detail-link:active { background: #1e40af; }
+body.notification-detail-open #notification-detail-link {
+  position: fixed;
+  z-index: 40;
+  left: 50%;
+  bottom: max(24px, calc(env(safe-area-inset-bottom) + 16px));
+  transform: translateX(-50%);
+  width: calc(100% - 32px);
+  max-width: 728px;
+}
+@media (prefers-reduced-motion: reduce) {
+  #notification-detail-link { transition: none; }
+}
 #notifications-tab [hidden] { display: none !important; }
 #notifications-tab button:focus-visible, #notifications-tab a:focus-visible { outline: 3px solid var(--primary-color); outline-offset: 3px; }
 
@@ -121,7 +154,8 @@ body.notification-detail-open #notifications-tab {
   min-height: 100dvh;
   box-sizing: border-box;
   padding-top: max(24px, env(safe-area-inset-top));
-  padding-bottom: max(24px, env(safe-area-inset-bottom));
+  /* Ruang skrol supaya mesej panjang tidak terlindung di belakang CTA. */
+  padding-bottom: calc(128px + env(safe-area-inset-bottom));
 }
 body.notification-detail-open .store-notification-article {
   padding: 16px 0;
