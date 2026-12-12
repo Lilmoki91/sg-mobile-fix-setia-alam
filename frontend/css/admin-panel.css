@@ -28,11 +28,13 @@ body.admin-notice-open {
   flex-direction: column;
 }
 .admin-notice-header {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 12px;
   flex-shrink: 0;
-  padding: 16px 20px;
+  min-height: 60px;
+  padding: 16px 60px 16px 20px;
   border-bottom: 1px solid #cbd5e1;
 }
 .admin-notice-header h2 {
@@ -43,6 +45,9 @@ body.admin-notice-open {
   line-height: 1.35;
 }
 .admin-notice-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -63,8 +68,8 @@ body.admin-notice-open {
 .admin-notice-close svg {
   display: block;
   flex-shrink: 0;
-  width: 24px;
-  height: 24px;
+  width: 20px;
+  height: 20px;
 }
 .admin-notice-close:hover:not(:disabled),
 .admin-notice-close:active:not(:disabled) {
