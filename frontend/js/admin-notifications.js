@@ -12,10 +12,16 @@
   </header>
   <form class="admin-notice-form space-y-4 p-5">
     <p class="text-sm" data-notice="help"></p>
-    <label class="block"><span data-notice="title"></span><input name="title" maxlength="120" required class="w-full border rounded-xl px-4 py-2"></label>
-    <label class="block"><span data-notice="message"></span><textarea name="message" maxlength="1000" rows="4" required class="w-full border rounded-xl px-4 py-2"></textarea></label>
-    <label class="block"><span data-notice="titleEn"></span><input name="titleEn" maxlength="120" class="w-full border rounded-xl px-4 py-2"></label>
-    <label class="block"><span data-notice="messageEn"></span><textarea name="messageEn" maxlength="1000" rows="4" class="w-full border rounded-xl px-4 py-2"></textarea></label>
+    <fieldset class="admin-notice-language" lang="ms">
+      <legend>Bahasa Malaysia (BM)</legend>
+      <label class="block"><span data-notice="title"></span><input name="title" maxlength="120" required class="w-full border rounded-xl px-4 py-2"></label>
+      <label class="block"><span data-notice="message"></span><textarea name="message" maxlength="1000" rows="4" required placeholder="Tulis mesej notifikasi Bahasa Malaysia…" class="w-full border rounded-xl px-4 py-2"></textarea></label>
+    </fieldset>
+    <fieldset class="admin-notice-language" lang="en">
+      <legend>English (EN)</legend>
+      <label class="block"><span data-notice="titleEn"></span><input name="titleEn" maxlength="120" class="w-full border rounded-xl px-4 py-2"></label>
+      <label class="block"><span data-notice="messageEn"></span><textarea name="messageEn" maxlength="1000" rows="4" placeholder="Write your English notification message…" class="w-full border rounded-xl px-4 py-2"></textarea></label>
+    </fieldset>
     <p class="text-xs" data-notice="languageHelp"></p>
     <p role="status" aria-live="polite" data-notice="status"></p>
     <div class="flex gap-2"><button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded-xl" data-notice="send"></button><button type="button" class="px-4 py-2 rounded-xl" data-notice="cancel"></button></div>
