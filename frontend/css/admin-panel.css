@@ -1,3 +1,4 @@
+
 /* ==========================================
    ADMIN PANEL CSS - SG Mobile Fix Setia Alam
    ========================================== */
@@ -58,6 +59,12 @@ body.admin-notice-open {
   cursor: pointer;
   transition: color .15s, background-color .15s, transform .15s;
   -webkit-tap-highlight-color: transparent;
+}
+.admin-notice-close svg {
+  display: block;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
 }
 .admin-notice-close:hover:not(:disabled),
 .admin-notice-close:active:not(:disabled) {
@@ -605,4 +612,4 @@ html[data-theme="dark"] .status-rejected {
     flex-basis: 100%;
     width: 100%;
   }
-}.
+}
