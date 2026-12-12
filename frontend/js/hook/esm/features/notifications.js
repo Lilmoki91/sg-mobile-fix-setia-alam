@@ -34,13 +34,13 @@ export async function initNotifications() {
   const listView = document.getElementById('notifications-list-view');
   const detail = document.getElementById('notification-detail');
   const list = document.getElementById('notifications-list');
-  const tableScroll = document.getElementById('notifications-table-scroll');
-  let listScrollTop = 0;
+  let listScrollY = 0;
   const status = document.getElementById('notifications-status');
   const listTitle = document.getElementById('notifications-title');
   const back = document.getElementById('notification-detail-back');
   const detailTitle = document.getElementById('notification-detail-title');
   const detailTime = document.getElementById('notification-detail-time');
+  const detailLifetime = document.getElementById('notification-detail-lifetime');
   const detailMessage = document.getElementById('notification-detail-message');
   const detailLink = document.getElementById('notification-detail-link');
   const markAll = document.getElementById('notifications-mark-all');
@@ -91,7 +91,8 @@ export async function initNotifications() {
     selectedId = null;
     render();
     const row = [...list.querySelectorAll('[data-notification-id]')].find(node => node.dataset.notificationId === returnItemId);
-    (row || listTitle).focus();
+    (row || listTitle).focus({ preventScroll: true });
+    window.scrollTo({ top: listScrollY, behavior: 'instant' });
   }
   function notificationLink(item) {
     return safeLink(item.link || (item.type === 'stock' ? '/phones' : item.type === 'service' ? '/servis' : ''));
@@ -100,6 +101,7 @@ export async function initNotifications() {
     if (!panel.classList.contains('active')) {
       previousTab = document.querySelector('#main-content > .tab-content.active')?.id || 'home-tab';
     }
+    listScrollY = panel.classList.contains('active') ? window.scrollY : 0;
     window.dispatchEvent(new Event('store-notifications-open'));
     returnItemId = item.id;
     selectedId = item.id;
@@ -156,12 +158,9 @@ export async function initNotifications() {
   markAll.addEventListener('click', () => { markRead(visibleItems()); listTitle.focus(); });
 
   function render() {
-    if (!listView.hidden && tableScroll) listScrollTop = tableScroll.scrollTop;
     const visible = visibleItems();
     syncCardNotices();
-    if (tableScroll) tableScroll.hidden = !visible.length;
-    document.getElementById('notifications-message-heading').textContent = en() ? 'Message' : 'Mesej';
-    document.getElementById('notifications-status-heading').textContent = en() ? 'Time / Status' : 'Masa / Status';
+    list.hidden = !visible.length;
     const unread = visible.some(item => !read.has(readId(item)));
     dot.hidden = !unread;
     bell.setAttribute('aria-label', en() ? (unread ? 'Notifications: unread updates' : 'Notifications')
@@ -184,6 +183,9 @@ export async function initNotifications() {
       detailMessage.textContent = text(selected, 'message');
       detailTime.dateTime = new Date(timestampMs(selected.createdAt)).toISOString();
       detailTime.textContent = timeAgo(timestampMs(selected.createdAt));
+      detailLifetime.textContent = permanent(selected)
+        ? (en() ? 'Duration: Permanent' : 'Tempoh: Kekal')
+        : (en() ? 'Duration: 7 days' : 'Tempoh: 7 hari');
       const link = notificationLink(selected);
       detailLink.hidden = !link;
       if (link) detailLink.href = link;
@@ -193,46 +195,52 @@ export async function initNotifications() {
           : (en() ? 'Open related link' : 'Buka pautan berkaitan');
     }
     // Kekalkan fokus pada item semasa kemas kini masa/bahasa/data.
-    const focusedId = list.contains(document.activeElement) ? document.activeElement.dataset.notificationId : null;
+    const focusedId = list.contains(document.activeElement) ? document.activeElement.closest('[data-notification-id]')?.dataset.notificationId : null;
     list.replaceChildren();
     for (const item of visible) {
-      const row = document.createElement('tr');
-      const messageCell = document.createElement('td');
-      const statusCell = document.createElement('td');
-      statusCell.className = 'store-notification-meta';
+      const row = document.createElement('li');
       const content = document.createElement('button');
       const isRead = read.has(readId(item));
       content.className = `store-notification-row${isRead ? '' : ' is-unread'}`;
       content.dataset.notificationId = item.id;
       content.type = 'button';
-      const title = document.createElement('h3');
+      const icon = document.createElement('span');
+      const category = item.type === 'service' ? 'service' : item.type === 'stock' ? 'stock' : 'general';
+      icon.className = `store-notification-icon is-${category}`;
+      icon.setAttribute('aria-hidden', 'true');
+      const glyph = document.createElement('i');
+      glyph.className = category === 'service' ? 'fas fa-tools' : category === 'stock' ? 'fas fa-mobile-screen-button' : 'fas fa-bullhorn';
+      icon.append(glyph);
+      const body = document.createElement('span');
+      body.className = 'store-notification-content';
+      const title = document.createElement('span');
+      title.className = 'store-notification-title';
       title.textContent = text(item, 'title');
-      const message = document.createElement('p');
+      const message = document.createElement('span');
       message.className = 'store-notification-preview';
       const preview = text(item, 'message').replace(/\s+/g, ' ').trim();
       message.textContent = preview.length > 100 ? `${preview.slice(0, 100)}…` : preview;
-      content.setAttribute('aria-label', `${text(item, 'title')} — ${en() ? 'Open notification' : 'Buka notifikasi'}`);
+      const readLabel = isRead ? (en() ? 'Read' : 'Telah dibaca') : (en() ? 'Unread' : 'Belum dibaca');
+      content.setAttribute('aria-label', `${text(item, 'title')} — ${readLabel} — ${timeAgo(timestampMs(item.createdAt))} — ${en() ? 'Open notification' : 'Buka notifikasi'}`);
       const time = document.createElement('time');
       time.className = 'store-notification-time';
       time.dateTime = new Date(timestampMs(item.createdAt)).toISOString();
       time.textContent = timeAgo(timestampMs(item.createdAt));
-      const readStatus = document.createElement('span');
-      readStatus.className = `store-notification-read-status${isRead ? '' : ' is-unread'}`;
-      readStatus.textContent = isRead ? (en() ? 'Read' : 'Telah dibaca') : (en() ? 'Unread' : 'Belum dibaca');
-      const lifetime = document.createElement('span');
-      lifetime.className = 'store-notification-lifetime';
-      lifetime.textContent = permanent(item) ? (en() ? 'Permanent' : 'Kekal') : (en() ? '7 days' : '7 hari');
-      statusCell.append(time, readStatus, lifetime);
-      const readMore = document.createElement('span');
-      readMore.className = 'store-notification-read-more';
-      readMore.textContent = en() ? 'Read full message →' : 'Baca mesej penuh →';
-      content.append(title, message, readMore);
+      const meta = document.createElement('span');
+      meta.className = 'store-notification-meta';
+      meta.append(time);
+      if (!isRead) {
+        const unreadDot = document.createElement('span');
+        unreadDot.className = 'store-notification-unread-dot';
+        unreadDot.setAttribute('aria-hidden', 'true');
+        meta.append(unreadDot);
+      }
+      body.append(title, message);
+      content.append(icon, body, meta);
       content.addEventListener('click', () => openNotification(item));
-      messageCell.append(content);
-      row.append(messageCell, statusCell);
+      row.append(content);
       list.append(row);
     }
-    if (tableScroll && !selected) tableScroll.scrollTop = listScrollTop;
     if (focusedId && !selected) {
       [...list.querySelectorAll('[data-notification-id]')].find(node => node.dataset.notificationId === focusedId)?.focus({ preventScroll: true });
     }
