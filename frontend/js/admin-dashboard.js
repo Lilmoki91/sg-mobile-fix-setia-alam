@@ -842,8 +842,109 @@
 
   // Pembersihan ini hanya berjalan semasa sesi admin aktif. TTL menguruskan pemadaman server.
   let refreshingNotifications = false;
+  let notificationEditor = null;
+
+  function editStoreNotification(item, row) {
+    if (window.sgmAuth?.current?.role !== 'admin') return;
+    if (notificationEditor) {
+      notificationEditor.querySelector('input')?.focus();
+      return;
+    }
+    const form = document.createElement('form');
+    form.className = 'space-y-3 mt-4 border-t pt-4';
+    const heading = document.createElement('h4');
+    heading.className = 'font-bold';
+    heading.textContent = t('Edit notifikasi', 'Edit notification');
+    const note = document.createElement('p');
+    note.className = 'text-xs text-gray-500';
+    note.textContent = t('Tarikh terbit, tempoh dan pautan tidak diubah.', 'Publication date, lifetime and link will remain unchanged.');
+    form.append(heading, note);
+    const fields = {};
+    for (const [key, label, multiline, required, value] of [
+      ['titleMs', 'Tajuk (BM)', false, true, item.titleMs || item.title || ''],
+      ['messageMs', 'Mesej (BM)', true, true, item.messageMs || item.message || ''],
+      ['titleEn', 'Title (EN)', false, false, item.titleEn || ''],
+      ['messageEn', 'Message (EN)', true, false, item.messageEn || '']
+    ]) {
+      const wrapper = document.createElement('label');
+      wrapper.className = 'block text-sm font-semibold';
+      const caption = document.createElement('span');
+      caption.textContent = label;
+      const input = document.createElement(multiline ? 'textarea' : 'input');
+      input.className = 'block w-full border rounded-xl px-4 py-2 mt-1';
+      if (multiline) input.rows = 4;
+      else input.type = 'text';
+      input.maxLength = multiline ? 1000 : 120;
+      input.required = required;
+      input.value = value;
+      fields[key] = input;
+      wrapper.append(caption, input);
+      form.append(wrapper);
+    }
+    const actions = document.createElement('div');
+    actions.className = 'flex flex-wrap gap-3';
+    const save = document.createElement('button');
+    save.type = 'submit';
+    save.className = 'bg-blue-600 hover:bg-blue-700 text-white font-bold px-4 py-2 rounded-xl disabled:opacity-50';
+    save.textContent = t('Simpan perubahan', 'Save changes');
+    const cancel = document.createElement('button');
+    cancel.type = 'button';
+    cancel.className = 'bg-gray-200 text-gray-700 font-semibold px-4 py-2 rounded-xl';
+    cancel.textContent = t('Batal', 'Cancel');
+    const feedback = document.createElement('p');
+    feedback.className = 'text-sm';
+    feedback.setAttribute('role', 'status');
+    feedback.setAttribute('aria-live', 'polite');
+    actions.append(save, cancel);
+    form.append(actions, feedback);
+    notificationEditor = form;
+    row.append(form);
+    fields.titleMs.focus();
+    cancel.addEventListener('click', () => {
+      notificationEditor = null;
+      form.remove();
+      row.querySelector('button')?.focus();
+      refreshStoreNotifications();
+    });
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      if (save.disabled) return;
+      const values = Object.fromEntries(Object.entries(fields).map(([key, input]) => [key, input.value.trim()]));
+      if (!values.titleMs || !values.messageMs) {
+        feedback.textContent = t('Sila isi tajuk dan mesej BM.', 'Please enter the Malay title and message.');
+        return;
+      }
+      save.disabled = cancel.disabled = true;
+      Object.values(fields).forEach(input => { input.disabled = true; });
+      form.setAttribute('aria-busy', 'true');
+      feedback.textContent = t('Menyimpan…', 'Saving…');
+      try {
+        if (window.sgmAuth?.current?.role !== 'admin') {
+          throw new Error(t('Sila log masuk sebagai admin.', 'Please sign in as an admin.'));
+        }
+        const { doc, updateDoc } = await window.ensureFirestoreFns();
+        // Update only the text; preserve expiry, creation time, targeting and read IDs.
+        await updateDoc(doc(window.db, 'store_notifications', item.id), {
+          ...values, title: values.titleMs, message: values.messageMs
+        });
+        notificationEditor = null;
+        form.remove();
+        document.getElementById('store-notification-admin-status').textContent = t('Notifikasi berjaya dikemas kini.', 'Notification updated successfully.');
+        document.getElementById('store-notifications-refresh')?.focus();
+        await refreshStoreNotifications();
+      } catch (error) {
+        feedback.textContent = t('Gagal menyimpan: ', 'Unable to save: ') + error.message;
+      } finally {
+        save.disabled = cancel.disabled = false;
+        Object.values(fields).forEach(input => { input.disabled = false; });
+        form.removeAttribute('aria-busy');
+      }
+    });
+  }
+
   async function refreshStoreNotifications() {
-    if (refreshingNotifications || window.sgmAuth?.current?.role !== 'admin') return;
+    // Do not replace an unsaved draft during the periodic refresh.
+    if (refreshingNotifications || notificationEditor || window.sgmAuth?.current?.role !== 'admin') return;
     const list = document.getElementById('store-notifications-admin-list');
     if (!list) return;
     refreshingNotifications = true;
@@ -879,18 +980,27 @@
         const permanent = item.lifetime === 'permanent' && item.expiresAt == null;
         info.textContent = permanent ? t('Kekal sehingga admin padam', 'Permanent until deleted')
           : t('Tamat: ', 'Expires: ') + (item.expiresAt?.toDate?.().toLocaleString(document.documentElement.lang === 'en' ? 'en-MY' : 'ms-MY') || '-');
+        const edit = document.createElement('button');
+        edit.type = 'button';
+        edit.className = 'text-sm text-blue-600 font-semibold mr-4';
+        edit.textContent = t('Edit', 'Edit');
+        edit.addEventListener('click', () => editStoreNotification(item, row));
         const remove = document.createElement('button');
         remove.type = 'button';
         remove.className = 'text-sm text-red-600 font-semibold';
         remove.textContent = t('Padam', 'Delete');
         remove.addEventListener('click', async () => {
+          if (notificationEditor) {
+            alert(t('Simpan atau batalkan suntingan dahulu.', 'Save or cancel your edit first.'));
+            return;
+          }
           if (!confirm(t('Padam notifikasi ini?', 'Delete this notification?'))) return;
           remove.disabled = true;
           try { await deleteDoc(doc(window.db, 'store_notifications', item.id)); await refreshStoreNotifications(); }
           catch (error) { alert(error.message); }
           finally { remove.disabled = false; }
         });
-        row.append(title, message, info, remove);
+        row.append(title, message, info, edit, remove);
         list.append(row);
       }
     } catch (error) {
@@ -1046,6 +1156,8 @@
       loginScreen?.classList.remove('hidden');
       adminDashboard?.classList.add('hidden');
       allBookings = []; allServices = [];
+      notificationEditor = null;
+      document.getElementById('store-notifications-admin-list')?.replaceChildren();
       bookingList?.replaceChildren(); serviceList?.replaceChildren();
     }
   });
