@@ -215,12 +215,12 @@
 
 <!-- Notifikasi awam (hujung kanan) -->
 <div id="store-notifications" class="relative">
-  <button id="notifications-bell" type="button"
-          class="relative w-9 h-9 rounded-full bg-gray-200 hover:bg-gray-300 text-gray-700 flex items-center justify-center"
-          aria-label="Notifikasi" aria-expanded="false" aria-controls="notifications-tab">
+  <a id="notifications-bell" href="#notifications-tab"
+     class="relative w-9 h-9 rounded-full bg-gray-200 hover:bg-gray-300 text-gray-700 flex items-center justify-center"
+     aria-label="Notifikasi">
     <i class="fas fa-bell" aria-hidden="true"></i>
     <span id="notifications-dot" class="absolute top-0 right-0 w-2.5 h-2.5 bg-red-500 rounded-full" aria-hidden="true" hidden></span>
-  </button>
+  </a>
 </div>
 
     </div>
@@ -302,31 +302,9 @@
 
 <!-- ==================== MAIN CONTENT TABS ==================== -->
   <main id="main-content">
-    <section id="notifications-tab" class="tab-content" aria-labelledby="notifications-title">
-      <div class="store-notification-shell">
-        <div id="notifications-list-view">
-          <header class="store-notification-header">
-            <h2 id="notifications-title" tabindex="-1">Notifikasi Kedai</h2>
-          </header>
-          <p id="notifications-status" role="status" aria-live="polite">Memuatkan…</p>
-          <button id="notifications-mark-all" type="button" hidden>Tandakan semua telah dibaca</button>
-          <ul id="notifications-list" class="store-notification-list" aria-labelledby="notifications-title" hidden></ul>
-        </div>
-        <div id="notification-detail" hidden>
-          <button id="notification-detail-back" type="button" class="store-notification-back">
-            <i class="fas fa-arrow-left" aria-hidden="true"></i><span id="notification-detail-back-text">Kembali ke senarai notifikasi</span>
-          </button>
-          <article class="store-notification-article" aria-labelledby="notification-detail-title">
-            <h2 id="notification-detail-title"></h2>
-            <time id="notification-detail-time" class="store-notification-time"></time>
-            <p id="notification-detail-lifetime" class="store-notification-lifetime"></p>
-            <p id="notification-detail-message"></p>
-          </article>
-          <a id="notification-detail-link" hidden>Buka pautan berkaitan</a>
-        </div>
-      </div>
-    </section>
     <div id="profile-view" class="tab-content" style="display: none;" aria-labelledby="profile-title"></div>
+    <!-- Kandungan notifikasi dimuatkan daripada notifikasi.html. -->
+    <section id="notifications-tab" class="tab-content" data-notifications-module aria-labelledby="notifications-title"></section>
     <!-- HOME TAB -->
     <section id="home-tab" class="tab-content active">
       <!-- ==================== HERO SECTION ==================== -->
