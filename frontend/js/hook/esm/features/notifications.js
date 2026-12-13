@@ -223,7 +223,6 @@ async function initializeNotifications() {
       : (unread ? 'Notifikasi: belum dibaca' : 'Notifikasi'));
     if (!panel) return;
     list.hidden = !visible.length;
-    document.getElementById('notifications-home').textContent = en() ? '← Back to home' : '← Kembali ke halaman utama';
     listTitle.textContent = en() ? 'Store notifications' : 'Notifikasi Kedai';
     document.getElementById('notification-detail-back-text').textContent = en() ? 'Back to notifications' : 'Kembali ke senarai notifikasi';
     markAll.textContent = en() ? 'Mark all as read' : 'Tandakan semua telah dibaca';
@@ -305,14 +304,6 @@ async function initializeNotifications() {
     }
   }
   back?.addEventListener('click', returnToList);
-  document.getElementById('notifications-home')?.addEventListener('click', event => {
-    event.preventDefault();
-    const url = new URL(location.href);
-    url.searchParams.delete('id');
-    url.hash = 'home-tab';
-    window.history.replaceState(null, '', url);
-    showNotificationsTab('home-tab');
-  });
   detailLink?.addEventListener('click', event => {
     if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     const url = new URL(detailLink.href);
