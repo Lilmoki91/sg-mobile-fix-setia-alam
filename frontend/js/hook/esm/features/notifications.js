@@ -1,5 +1,3 @@
-import { showTab } from './nav.js';
-
 // Bacaan disimpan per notifikasi pada pelayar ini, bukan ketika loceng dibuka.
 const READ_KEY = 'sgm_read_notifications';
 let initialized = false;
@@ -27,7 +25,71 @@ function timeAgo(ms) {
   return en ? `${days} days ago` : `${days} hari lalu`;
 }
 
+let layoutPromise;
+
+function showNotificationsTab(tabId) {
+  window.showTab?.(tabId);
+  document.querySelectorAll('.mobile-bottom-nav a[data-nav]').forEach(link => {
+    link.classList.toggle('active', link.dataset.nav === tabId);
+  });
+}
+
 export async function initNotifications() {
+  const host = document.getElementById('notifications-tab');
+  const bell = document.getElementById('notifications-bell');
+  if (bell && !bell.dataset.notificationNavigation) {
+    bell.dataset.notificationNavigation = 'true';
+    bell.addEventListener('click', event => {
+      event.preventDefault();
+      showNotificationsTab('notifications-tab');
+      initNotifications().catch(error => console.error('Notifikasi gagal dimuatkan:', error));
+    });
+  }
+  if (host?.hasAttribute('data-notifications-module') && !host.querySelector('#notifications-list')) {
+    if (!layoutPromise) {
+      layoutPromise = (async () => {
+        const en = document.documentElement.lang === 'en';
+        const status = document.createElement('p');
+        status.setAttribute('role', 'status');
+        status.textContent = en ? 'Loading notifications…' : 'Memuatkan notifikasi…';
+        host.replaceChildren(status);
+        host.setAttribute('aria-busy', 'true');
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 30000);
+        try {
+          const response = await fetch(new URL('../../../../notifikasi.html', import.meta.url), {
+            credentials: 'same-origin', signal: controller.signal
+          });
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          const template = document.createElement('template');
+          template.innerHTML = await response.text();
+          if (!template.content.querySelector('#notifications-list') || !template.content.querySelector('#notification-detail')) {
+            throw new Error('Invalid notifications fragment');
+          }
+          host.replaceChildren(template.content);
+        } catch (error) {
+          status.textContent = en ? 'Unable to load notifications.' : 'Notifikasi gagal dimuatkan.';
+          const retry = document.createElement('button');
+          retry.type = 'button';
+          retry.className = 'store-notification-back';
+          retry.textContent = en ? 'Try again' : 'Cuba lagi';
+          retry.addEventListener('click', () => {
+            initNotifications().catch(error => console.error('Notifikasi gagal dimuatkan:', error));
+          });
+          host.replaceChildren(status, retry);
+          throw error;
+        } finally {
+          clearTimeout(timeout);
+          host.removeAttribute('aria-busy');
+        }
+      })();
+    }
+    try { await layoutPromise; } finally { layoutPromise = null; }
+  }
+  return initializeNotifications();
+}
+
+async function initializeNotifications() {
   const bell = document.getElementById('notifications-bell');
   const dot = document.getElementById('notifications-dot');
   const panel = document.getElementById('notifications-tab');
@@ -44,7 +106,7 @@ export async function initNotifications() {
   const detailMessage = document.getElementById('notification-detail-message');
   const detailLink = document.getElementById('notification-detail-link');
   const markAll = document.getElementById('notifications-mark-all');
-  if (initialized || !bell || !dot || !panel || !list || !status || !listTitle || !back || !markAll) return;
+  if (initialized || (!panel && !bell)) return;
   initialized = true;
   let read = new Set();
   function loadRead() {
@@ -55,7 +117,8 @@ export async function initNotifications() {
   }
   loadRead();
   let notifications = [], loading = true, failed = false, expiryTimer, unsubscribe;
-  let selectedId = null, previousTab = 'home-tab', returnItemId = null;
+  let selectedId = null, returnItemId = null;
+  let requestedId = panel ? new URL(location.href).searchParams.get('id') : null;
   const en = () => document.documentElement.lang === 'en';
   const readId = item => `${item.id}:${timestampMs(item.createdAt)}`;
   const text = (item, key) => {
@@ -77,18 +140,14 @@ export async function initNotifications() {
     render();
   }
   function syncDetailLayout() {
-    document.body.classList.toggle('notification-detail-open',
-      panel.classList.contains('active') && !detail.hidden);
-  }
-  function activate(tab) {
-    showTab(tab);
-    syncDetailLayout();
-    document.querySelectorAll('.mobile-bottom-nav a[data-nav]').forEach(a => {
-      a.classList.toggle('active', a.dataset.nav === tab);
-    });
+    document.body.classList.toggle('notification-detail-open', !!panel && panel.classList.contains('active') && !detail.hidden);
   }
   function returnToList() {
     selectedId = null;
+    requestedId = null;
+    const url = new URL(location.href);
+    url.searchParams.delete('id');
+    window.history.replaceState(null, '', url);
     render();
     const row = [...list.querySelectorAll('[data-notification-id]')].find(node => node.dataset.notificationId === returnItemId);
     (row || listTitle).focus({ preventScroll: true });
@@ -98,15 +157,15 @@ export async function initNotifications() {
     return safeLink(item.link || (item.type === 'stock' ? '/phones' : item.type === 'service' ? '/servis' : ''));
   }
   function openNotification(item) {
-    if (!panel.classList.contains('active')) {
-      previousTab = document.querySelector('#main-content > .tab-content.active')?.id || 'home-tab';
-    }
+    if (!panel) return;
     listScrollY = panel.classList.contains('active') ? window.scrollY : 0;
-    window.dispatchEvent(new Event('store-notifications-open'));
+    showNotificationsTab('notifications-tab');
     returnItemId = item.id;
     selectedId = item.id;
+    const url = new URL(location.href);
+    url.searchParams.set('id', item.id);
+    window.history.replaceState(null, '', url);
     markRead([item]);
-    activate('notifications-tab');
     window.scrollTo({ top: 0, behavior: 'smooth' });
     back.focus({ preventScroll: true });
   }
@@ -146,25 +205,25 @@ export async function initNotifications() {
     });
   }
   window.addEventListener('store-notification-cards-rendered', syncCardNotices);
-  function followLink(link) {
-    const url = new URL(link);
-    const tab = url.hash.slice(1);
-    if (url.pathname === location.pathname && ['phones-tab', 'services-tab'].includes(tab)) {
-      window.history.pushState(null, '', url.href);
-      activate(tab);
-      window.dispatchEvent(new Event('store-notification-target'));
-    } else window.location.href = link;
+  markAll?.addEventListener('click', () => { markRead(visibleItems()); listTitle.focus(); });
+
+  function scheduleExpiry(visible) {
+    clearTimeout(expiryTimer);
+    const expiries = visible.filter(item => !permanent(item)).map(item => timestampMs(item.expiresAt));
+    if (expiries.length) expiryTimer = setTimeout(render, Math.min(2147483647, Math.max(1, Math.min(...expiries) - Date.now() + 1)));
   }
-  markAll.addEventListener('click', () => { markRead(visibleItems()); listTitle.focus(); });
 
   function render() {
     const visible = visibleItems();
     syncCardNotices();
-    list.hidden = !visible.length;
+    scheduleExpiry(visible);
     const unread = visible.some(item => !read.has(readId(item)));
-    dot.hidden = !unread;
-    bell.setAttribute('aria-label', en() ? (unread ? 'Notifications: unread updates' : 'Notifications')
+    if (dot) dot.hidden = !unread;
+    bell?.setAttribute('aria-label', en() ? (unread ? 'Notifications: unread updates' : 'Notifications')
       : (unread ? 'Notifikasi: belum dibaca' : 'Notifikasi'));
+    if (!panel) return;
+    list.hidden = !visible.length;
+    document.getElementById('notifications-home').textContent = en() ? '← Back to home' : '← Kembali ke halaman utama';
     listTitle.textContent = en() ? 'Store notifications' : 'Notifikasi Kedai';
     document.getElementById('notification-detail-back-text').textContent = en() ? 'Back to notifications' : 'Kembali ke senarai notifikasi';
     markAll.textContent = en() ? 'Mark all as read' : 'Tandakan semua telah dibaca';
@@ -244,45 +303,55 @@ export async function initNotifications() {
     if (focusedId && !selected) {
       [...list.querySelectorAll('[data-notification-id]')].find(node => node.dataset.notificationId === focusedId)?.focus({ preventScroll: true });
     }
-    clearTimeout(expiryTimer);
-    const expiries = visible.filter(item => !permanent(item)).map(item => timestampMs(item.expiresAt));
-    if (expiries.length) expiryTimer = setTimeout(render, Math.min(2147483647, Math.max(1, Math.min(...expiries) - Date.now() + 1)));
   }
-  bell.addEventListener('click', () => {
-    // Semak sebelum acara menutup chatbot: tab aktif mungkin terlindung di belakangnya.
-    const chatbotWasOpen = document.getElementById('chatbot-window')?.classList.contains('visible') === true;
-    window.dispatchEvent(new Event('store-notifications-open'));
-    if (panel.classList.contains('active') && !chatbotWasOpen) {
-      if (selectedId) returnToList();
-      else { activate(previousTab); bell.focus(); }
-      return;
-    }
-    if (!panel.classList.contains('active')) {
-      previousTab = document.querySelector('#main-content > .tab-content.active')?.id || 'home-tab';
-    }
-    selectedId = null;
-    render();
-    activate('notifications-tab');
-    listTitle.focus();
+  back?.addEventListener('click', returnToList);
+  document.getElementById('notifications-home')?.addEventListener('click', event => {
+    event.preventDefault();
+    const url = new URL(location.href);
+    url.searchParams.delete('id');
+    url.hash = 'home-tab';
+    window.history.replaceState(null, '', url);
+    showNotificationsTab('home-tab');
   });
-  back.addEventListener('click', returnToList);
-  detailLink.addEventListener('click', event => {
-    if (!event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
-      event.preventDefault(); followLink(detailLink.href);
+  detailLink?.addEventListener('click', event => {
+    if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    const url = new URL(detailLink.href);
+    const tabId = url.hash.slice(1);
+    const indexUrl = new URL('index.html', document.baseURI);
+    if (url.origin !== location.origin || ![location.pathname, indexUrl.pathname].includes(url.pathname)
+      || !['phones-tab', 'services-tab'].includes(tabId)) return;
+    event.preventDefault();
+    const current = new URL(location.href);
+    current.searchParams.delete('id');
+    for (const key of ['notificationType', 'notificationTarget']) {
+      current.searchParams.delete(key);
+      if (url.searchParams.has(key)) current.searchParams.set(key, url.searchParams.get(key));
     }
-  });
-  document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && panel.classList.contains('active')) {
-      event.preventDefault();
-      if (selectedId) returnToList();
-      else { activate(previousTab); bell.focus(); }
-    }
+    current.hash = url.hash;
+    window.history.replaceState(null, '', current);
+    showNotificationsTab(tabId);
+    window.dispatchEvent(new Event('store-notification-target'));
   });
   const tabObserver = new MutationObserver(() => {
-    bell.setAttribute('aria-expanded', String(panel.classList.contains('active')));
-    syncDetailLayout();
+    if (!panel.classList.contains('active')) {
+      selectedId = null;
+      requestedId = null;
+      const url = new URL(location.href);
+      if (url.searchParams.has('id')) {
+        url.searchParams.delete('id');
+        window.history.replaceState(null, '', url);
+      }
+      render();
+    } else syncDetailLayout();
   });
-  tabObserver.observe(panel, { attributes: true, attributeFilter: ['class'] });
+  if (panel) tabObserver.observe(panel, { attributes: true, attributeFilter: ['class'] });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && panel?.classList.contains('active') && selectedId) {
+      event.preventDefault();
+      returnToList();
+    }
+  });
+  window.addEventListener('pageshow', () => { loadRead(); render(); });
   window.addEventListener('storage', event => {
     if (event.key === READ_KEY || event.key === null) { read = new Set(); loadRead(); render(); }
   });
@@ -299,7 +368,16 @@ export async function initNotifications() {
     const { collection, query, where, onSnapshot } = await window.ensureFirestoreFns();
     unsubscribe = onSnapshot(query(collection(window.db, 'store_notifications'), where('isActive', '==', true)), snapshot => {
       notifications = snapshot.docs.map(doc => ({ ...doc.data(), id: doc.id }));
-      loading = false; failed = false; render();
+      loading = false; failed = false;
+      if (requestedId) {
+        const item = visibleItems().find(value => value.id === requestedId);
+        requestedId = null;
+        if (item) { openNotification(item); return; }
+        const url = new URL(location.href);
+        url.searchParams.delete('id');
+        window.history.replaceState(null, '', url);
+      }
+      render();
     }, error => {
       console.error('Gagal membaca notifikasi:', error);
       loading = false; failed = true; notifications = []; render();
