@@ -1,0 +1,25 @@
+<!-- notifikasi.html -->
+<!-- Fragmen notifikasi dimuatkan oleh notifications.js ke dalam #notifications-tab. -->
+<div class="store-notification-shell">
+  <div id="notifications-list-view">
+    <a id="notifications-home" class="store-notification-back" href="#home-tab">← Kembali ke halaman utama</a>
+    <header class="store-notification-header">
+      <h2 id="notifications-title" tabindex="-1">Notifikasi Kedai</h2>
+    </header>
+    <p id="notifications-status" role="status" aria-live="polite">Memuatkan…</p>
+    <button id="notifications-mark-all" type="button" hidden>Tandakan semua telah dibaca</button>
+    <ul id="notifications-list" class="store-notification-list" aria-labelledby="notifications-title" hidden></ul>
+  </div>
+  <div id="notification-detail" hidden>
+    <button id="notification-detail-back" type="button" class="store-notification-back">
+      <i class="fas fa-arrow-left" aria-hidden="true"></i><span id="notification-detail-back-text">Kembali ke senarai notifikasi</span>
+    </button>
+    <article class="store-notification-article" aria-labelledby="notification-detail-title">
+      <h2 id="notification-detail-title"></h2>
+      <time id="notification-detail-time" class="store-notification-time"></time>
+      <p id="notification-detail-lifetime" class="store-notification-lifetime"></p>
+      <p id="notification-detail-message"></p>
+    </article>
+    <a id="notification-detail-link" hidden>Buka pautan berkaitan</a>
+  </div>
+</div>
