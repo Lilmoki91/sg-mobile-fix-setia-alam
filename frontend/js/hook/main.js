@@ -55,7 +55,7 @@ const navigationReady = feature('./esm/features/nav.js', async module => {
   await safe('bottomNav', module.initBottomNavigation);
   // Pautan notifikasi servis boleh membuka tab terus selepas navigasi siap.
   const linkedTab = window.location.hash.slice(1);
-  if (['phones-tab', 'services-tab'].includes(linkedTab)) {
+  if (['phones-tab', 'services-tab', 'notifications-tab'].includes(linkedTab)) {
     module.showTab(linkedTab);
     document.querySelectorAll('.mobile-bottom-nav a[data-nav]').forEach(link => {
       link.classList.toggle('active', link.dataset.nav === linkedTab);
