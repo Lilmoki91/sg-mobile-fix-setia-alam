@@ -116,7 +116,7 @@
         } catch (err) { message('error', true, err.message); }
         finally { setBusy(false); }
       });
-      const notify = U.node('button', window.StoreNotificationAdmin?.label() || 'Notifikasi 7 hari');
+      const notify = U.node('button', window.StoreNotificationAdmin?.label() || (document.documentElement.lang === 'en' ? 'Notification (7 days / permanent)' : 'Notifikasi (7 hari / kekal)'));
       notify.type = 'button'; notify.disabled = busy || !p.published;
       notify.addEventListener('click', () => window.StoreNotificationAdmin?.open('stock', p.id, p.name,
         `${p.descriptionMs || p.descriptionEn || p.name}\n${U.price(p)} · ${p.ram} RAM · ${p.storage}`,
