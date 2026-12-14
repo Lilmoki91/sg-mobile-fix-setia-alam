@@ -783,6 +783,9 @@
 
   // NOTIFIKASI AWAM — SDK modular yang sama seperti firebase-config.js.
   const notificationForm = document.getElementById('store-notification-form');
+  const notificationImageHost = document.createElement('div');
+  document.getElementById('store-notification-submit')?.before(notificationImageHost);
+  const notificationImage = window.NotificationImageAdmin.mount(notificationImageHost);
   notificationForm?.addEventListener('submit', async event => {
     event.preventDefault();
     const submit = document.getElementById('store-notification-submit');
@@ -792,6 +795,7 @@
     submit.disabled = true;
     submit.setAttribute('aria-busy', 'true');
     submit.textContent = t('Menghantar…', 'Sending…');
+    notificationImage.setDisabled(true);
     status.textContent = '';
     try {
       if (window.sgmAuth?.current?.role !== 'admin') {
@@ -819,13 +823,16 @@
         if (!['/phones', '/servis'].includes(link)) link = url.href;
       }
       const { collection, addDoc, serverTimestamp, Timestamp } = await window.ensureFirestoreFns();
+      const imageData = await notificationImage.value();
       await addDoc(collection(window.db, 'store_notifications'), {
+        ...imageData,
         type, lifetime, title, message, titleMs: title, messageMs: message, titleEn, messageEn, link,
         createdAt: serverTimestamp(),
         expiresAt: lifetime === 'permanent' ? null : Timestamp.fromDate(new Date(Date.now() + 7 * 24 * 60 * 60 * 1000)),
         isActive: true
       });
       notificationForm.reset();
+      notificationImage.reset();
       status.textContent = lifetime === 'permanent'
         ? t('Notifikasi kekal dihantar sehingga admin padam.', 'Permanent notification sent until deleted by admin.')
         : t('Notifikasi sementara dihantar untuk 7 hari.', 'Temporary notification sent for 7 days.');
@@ -837,12 +844,14 @@
       submit.disabled = false;
       submit.removeAttribute('aria-busy');
       submit.textContent = originalText;
+      notificationImage.setDisabled(false);
     }
   });
 
   // Pembersihan ini hanya berjalan semasa sesi admin aktif. TTL menguruskan pemadaman server.
   let refreshingNotifications = false;
   let notificationEditor = null;
+  let notificationEditorImage = null;
 
   function editStoreNotification(item, row) {
     if (window.sgmAuth?.current?.role !== 'admin') return;
@@ -881,6 +890,8 @@
       wrapper.append(caption, input);
       form.append(wrapper);
     }
+    const imagePicker = window.NotificationImageAdmin.mount(form, item);
+    notificationEditorImage = imagePicker;
     const actions = document.createElement('div');
     actions.className = 'flex flex-wrap gap-3';
     const save = document.createElement('button');
@@ -902,6 +913,8 @@
     fields.titleMs.focus();
     cancel.addEventListener('click', () => {
       notificationEditor = null;
+      imagePicker.destroy();
+      notificationEditorImage = null;
       form.remove();
       row.querySelector('button')?.focus();
       refreshStoreNotifications();
@@ -915,6 +928,7 @@
         return;
       }
       save.disabled = cancel.disabled = true;
+      imagePicker.setDisabled(true);
       Object.values(fields).forEach(input => { input.disabled = true; });
       form.setAttribute('aria-busy', 'true');
       feedback.textContent = t('Menyimpan…', 'Saving…');
@@ -923,11 +937,14 @@
           throw new Error(t('Sila log masuk sebagai admin.', 'Please sign in as an admin.'));
         }
         const { doc, updateDoc } = await window.ensureFirestoreFns();
-        // Update only the text; preserve expiry, creation time, targeting and read IDs.
+        const imageData = await imagePicker.value();
+        // Preserve expiry, creation time, targeting and read IDs.
         await updateDoc(doc(window.db, 'store_notifications', item.id), {
-          ...values, title: values.titleMs, message: values.messageMs
+          ...values, ...imageData, title: values.titleMs, message: values.messageMs
         });
         notificationEditor = null;
+        imagePicker.destroy();
+        notificationEditorImage = null;
         form.remove();
         document.getElementById('store-notification-admin-status').textContent = t('Notifikasi berjaya dikemas kini.', 'Notification updated successfully.');
         document.getElementById('store-notifications-refresh')?.focus();
@@ -936,6 +953,7 @@
         feedback.textContent = t('Gagal menyimpan: ', 'Unable to save: ') + error.message;
       } finally {
         save.disabled = cancel.disabled = false;
+        imagePicker.setDisabled(false);
         Object.values(fields).forEach(input => { input.disabled = false; });
         form.removeAttribute('aria-busy');
       }
@@ -961,6 +979,7 @@
         } else items.push({ ...data, id: record.id });
       }
       if (window.sgmAuth?.current?.role !== 'admin') { list.replaceChildren(); return; }
+      if (notificationEditor) return;
       items.sort((a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
       list.replaceChildren();
       if (!items.length) list.textContent = t('Tiada notifikasi.', 'No notifications.');
@@ -1000,11 +1019,13 @@
           catch (error) { alert(error.message); }
           finally { remove.disabled = false; }
         });
+        const image = window.NotificationImageAdmin.preview(item);
+        if (image) row.append(image);
         row.append(title, message, info, edit, remove);
         list.append(row);
       }
     } catch (error) {
-      list.textContent = t('Gagal memuatkan / membersihkan notifikasi: ', 'Unable to load / clean notifications: ') + error.message;
+      if (!notificationEditor) list.textContent = t('Gagal memuatkan / membersihkan notifikasi: ', 'Unable to load / clean notifications: ') + error.message;
     } finally { refreshingNotifications = false; }
   }
   document.getElementById('store-notifications-refresh')?.addEventListener('click', refreshStoreNotifications);
@@ -1156,6 +1177,9 @@
       loginScreen?.classList.remove('hidden');
       adminDashboard?.classList.add('hidden');
       allBookings = []; allServices = [];
+      notificationImage.reset();
+      notificationEditorImage?.destroy();
+      notificationEditorImage = null;
       notificationEditor = null;
       document.getElementById('store-notifications-admin-list')?.replaceChildren();
       bookingList?.replaceChildren(); serviceList?.replaceChildren();
