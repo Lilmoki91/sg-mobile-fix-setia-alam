@@ -300,7 +300,7 @@
               <input type="checkbox" id="service-original" class="w-4 h-4 text-amber-600 rounded ml-4">
               <label for="service-original" class="text-sm font-semibold text-gray-700">Original Part</label>
             </div>
-            <p class="text-sm text-gray-500" data-i18n-key="ServiceNotificationHelp">Simpan servis dahulu, kemudian klik Notifikasi 7 hari pada kad servis aktif di bawah.</p>
+            <p class="text-sm text-gray-500" data-i18n-key="ServiceNotificationHelp">Simpan servis dahulu, kemudian klik Notifikasi dan pilih tempoh 7 hari atau kekal pada kad servis aktif di bawah.</p>
             <div class="flex gap-2 pt-2">
               <button type="submit" id="service-submit-btn" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl transition">
                 <i class="fas fa-plus mr-2"></i> Tambah Servis
@@ -346,7 +346,7 @@
                 <div id="phone-image-editor" class="phone-image-editor"></div>
                 <div class="phone-actions"><button type="submit" data-phone-text="save">Simpan produk</button><button id="phone-cancel" type="button" data-phone-text="cancel">Batal edit</button></div>
               </form>
-              <p class="phone-note" data-i18n-key="PhoneNotificationHelp">Simpan dan terbitkan produk dahulu, kemudian klik Notifikasi 7 hari pada kad produk di bawah.</p>
+              <p class="phone-note" data-i18n-key="PhoneNotificationHelp">Simpan dan terbitkan produk dahulu, kemudian klik Notifikasi dan pilih tempoh 7 hari atau kekal pada kad produk di bawah.</p>
               <div id="phone-admin-list" class="phone-grid"></div>
             </div>
           </div>
@@ -422,13 +422,13 @@
         <section id="admin-notifications-panel" class="hidden" aria-labelledby="notification-admin-title">
           <div class="admin-card p-5 mb-6">
             <h2 id="notification-admin-title" class="text-lg font-bold mb-2">Notifikasi Awam</h2>
-            <p class="text-sm text-gray-500 mb-4">Pilih kekal untuk info kedai, atau sementara 7 hari untuk info servis dan telefon dijual. Jangan masukkan data peribadi pelanggan.</p>
+            <p class="text-sm text-gray-500 mb-4">Pilih kekal sehingga admin padam atau sementara 7 hari untuk semua kategori, termasuk servis dan telefon dijual. Jangan masukkan data peribadi pelanggan.</p>
             <form id="store-notification-form" class="space-y-4">
               <div>
                 <label for="store-notification-lifetime" class="block text-sm font-semibold mb-1">Tempoh Notifikasi</label>
                 <select id="store-notification-lifetime" class="w-full border rounded-xl px-4 py-2" required>
-                  <option value="permanent">Kekal — sehingga admin padam (info kedai)</option>
-                  <option value="temporary">Sementara — 7 hari (servis / telefon dijual)</option>
+                  <option value="permanent">Kekal — sehingga admin padam</option>
+                  <option value="temporary">Sementara — 7 hari</option>
                 </select>
               </div>
               <div>
