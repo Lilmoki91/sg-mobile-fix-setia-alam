@@ -3,10 +3,10 @@
   'use strict';
   const words = {
     'Notifikasi Awam': 'Public Notifications',
-    'Pilih kekal untuk info kedai, atau sementara 7 hari untuk info servis dan telefon dijual. Jangan masukkan data peribadi pelanggan.': 'Choose permanent for shop information, or temporary for 7-day service and phone sales updates. Do not include customer personal data.',
+    'Pilih kekal sehingga admin padam atau sementara 7 hari untuk semua kategori, termasuk servis dan telefon dijual. Jangan masukkan data peribadi pelanggan.': 'Choose permanent until admin deletion or temporary for 7 days for all categories, including services and phones for sale. Do not include customer personal data.',
     'Tempoh Notifikasi': 'Notification Lifetime',
-    'Kekal — sehingga admin padam (info kedai)': 'Permanent — until admin deletes (shop info)',
-    'Sementara — 7 hari (servis / telefon dijual)': 'Temporary — 7 days (services / phones for sale)',
+    'Kekal — sehingga admin padam': 'Permanent — until admin deletes',
+    'Sementara — 7 hari': 'Temporary — 7 days',
     'Stok Telefon': 'Phone Stock',
     'Servis': 'Services',
     'Pengumuman': 'Announcement',
@@ -164,11 +164,11 @@
     window.translations[lang] = window.translations[lang] || {};
     window.translations[lang].AdminFilterAll = lang === 'en' ? 'All' : 'Semua';
     window.translations[lang].ServiceNotificationHelp = lang === 'en'
-      ? 'Save the service first, then click 7-day notification on an active service card below.'
-      : 'Simpan servis dahulu, kemudian klik Notifikasi 7 hari pada kad servis aktif di bawah.';
+      ? 'Save the service first, then click Notification and choose 7 days or permanent on an active service card below.'
+      : 'Simpan servis dahulu, kemudian klik Notifikasi dan pilih tempoh 7 hari atau kekal pada kad servis aktif di bawah.';
     window.translations[lang].PhoneNotificationHelp = lang === 'en'
-      ? 'Save and publish the product first, then click 7-day notification on its card below.'
-      : 'Simpan dan terbitkan produk dahulu, kemudian klik Notifikasi 7 hari pada kad produk di bawah.';
+      ? 'Save and publish the product first, then click Notification and choose 7 days or permanent on its card below.'
+      : 'Simpan dan terbitkan produk dahulu, kemudian klik Notifikasi dan pilih tempoh 7 hari atau kekal pada kad produk di bawah.';
   });
   function translate() {
     const header = document.querySelector('#admin-header h1');
