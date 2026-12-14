@@ -119,7 +119,8 @@ html[data-theme="dark"] .admin-notice-language {
   border-color: #475569;
 }
 .admin-notice-form input,
-.admin-notice-form textarea {
+.admin-notice-form textarea,
+.admin-notice-form select {
   background: #fff;
   color: #0f172a;
   font-size: 16px;
@@ -132,7 +133,8 @@ html[data-theme="dark"] .admin-notice-language {
   cursor: wait;
 }
 html[data-theme="dark"] .admin-notice-form input,
-html[data-theme="dark"] .admin-notice-form textarea {
+html[data-theme="dark"] .admin-notice-form textarea,
+html[data-theme="dark"] .admin-notice-form select {
   background: #0f172a;
   color: #f8fafc;
   border-color: #475569;
