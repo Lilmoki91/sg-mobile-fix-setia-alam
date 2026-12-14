@@ -549,7 +549,7 @@
       const notify = document.createElement('button');
       notify.type = 'button';
       notify.className = 'btn-action bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold py-2 px-3 rounded-lg disabled:opacity-50';
-      notify.textContent = t('Notifikasi 7 hari', '7-day notification');
+      notify.textContent = t('Notifikasi (7 hari / kekal)', 'Notification (7 days / permanent)');
       notify.disabled = service.active === false;
       notify.addEventListener('click', () => {
         window.StoreNotificationAdmin?.open('service', service.id, service.titleMs || service.titleEn,
