@@ -14,6 +14,15 @@ function safeLink(value) {
   } catch (_) { return null; }
 }
 
+function safeImageUrl(value) {
+  if (typeof value !== 'string' || value.length > 2000) return null;
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' && url.hostname === 'res.cloudinary.com'
+      && !url.username && !url.password && !url.port ? url.href : null;
+  } catch (_) { return null; }
+}
+
 function timeAgo(ms) {
   const en = document.documentElement.lang === 'en';
   const minutes = Math.max(0, Math.floor((Date.now() - ms) / 60000));
@@ -104,6 +113,14 @@ async function initializeNotifications() {
   const detailTime = document.getElementById('notification-detail-time');
   const detailLifetime = document.getElementById('notification-detail-lifetime');
   const detailMessage = document.getElementById('notification-detail-message');
+  const detailImage = document.getElementById('notification-detail-image');
+  const article = detail?.querySelector('.store-notification-article');
+  const failedImages = new Set();
+  detailImage?.addEventListener('error', () => {
+    failedImages.add(detailImage.getAttribute('src'));
+    detailImage.hidden = true;
+    article?.classList.remove('has-image');
+  });
   const detailLink = document.getElementById('notification-detail-link');
   const markAll = document.getElementById('notifications-mark-all');
   if (initialized || (!panel && !bell)) return;
@@ -236,6 +253,16 @@ async function initializeNotifications() {
     listView.hidden = !!selected;
     detail.hidden = !selected;
     syncDetailLayout();
+    if (detailImage) {
+      const imageUrl = safeImageUrl(selected?.imageUrl);
+      const showImage = !!imageUrl && !failedImages.has(imageUrl);
+      detailImage.hidden = !showImage;
+      article?.classList.toggle('has-image', showImage);
+      detailImage.alt = typeof selected?.imageAlt === 'string' ? selected.imageAlt : '';
+      if (showImage) {
+        if (detailImage.getAttribute('src') !== imageUrl) detailImage.src = imageUrl;
+      } else detailImage.removeAttribute('src');
+    }
     if (selected) {
       detailTitle.textContent = text(selected, 'title');
       detailMessage.textContent = text(selected, 'message');
