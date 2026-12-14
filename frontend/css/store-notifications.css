@@ -168,7 +168,10 @@ body.notification-detail-open #notifications-tab {
   min-height: 100dvh;
   box-sizing: border-box;
   padding-top: max(24px, env(safe-area-inset-top));
-  /* Ruang skrol supaya mesej panjang tidak terlindung di belakang CTA. */
+  padding-bottom: calc(24px + env(safe-area-inset-bottom));
+}
+/* Ruang tambahan hanya apabila butang akses kapsul dipaparkan. */
+body.notification-detail-open #notifications-tab:has(#notification-detail-link:not([hidden])) {
   padding-bottom: calc(128px + env(safe-area-inset-bottom));
 }
 body.notification-detail-open .store-notification-article {
