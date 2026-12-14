@@ -29,6 +29,9 @@
   document.body.append(dialog);
   const form = dialog.querySelector('form');
   const el = name => dialog.querySelector(`[data-notice="${name}"]`);
+  const imageHost = document.createElement('div');
+  el('status').before(imageHost);
+  const imagePicker = window.NotificationImageAdmin.mount(imageHost);
   let noticeStatus = null, statusDetail = '';
   function setStatus(ms, en, detail = '') {
     noticeStatus = [ms, en]; statusDetail = detail;
@@ -52,7 +55,10 @@
   el('cancel').addEventListener('click', closeDialog);
   el('close').addEventListener('click', closeDialog);
   dialog.addEventListener('cancel', event => { if (busy) event.preventDefault(); });
-  dialog.addEventListener('close', () => document.body.classList.remove('admin-notice-open'));
+  dialog.addEventListener('close', () => {
+    document.body.classList.remove('admin-notice-open');
+    imagePicker.reset();
+  });
   form.addEventListener('submit', async event => {
     event.preventDefault();
     if (busy || !target) return;
@@ -60,31 +66,36 @@
     const titleEn = form.elements.titleEn.value.trim(), messageEn = form.elements.messageEn.value.trim();
     if (!title || !message || title.length > 120 || message.length > 1000 || titleEn.length > 120 || messageEn.length > 1000) return;
     busy = true;
+    imagePicker.setDisabled(true);
     el('send').disabled = true; el('cancel').disabled = true; el('close').disabled = true;
     setStatus('Menghantar…', 'Sending…');
     try {
       if (window.sgmAuth?.current?.role !== 'admin') throw new Error(t('Sila log masuk sebagai admin.', 'Please sign in as an admin.'));
       const { collection, addDoc, serverTimestamp, Timestamp } = await window.ensureFirestoreFns();
+      const imageData = await imagePicker.value();
       const link = new URL('index.html', document.baseURI);
       link.searchParams.set('notificationType', target.type);
       link.searchParams.set('notificationTarget', target.id);
       link.hash = target.type === 'service' ? 'services-tab' : 'phones-tab';
       await addDoc(collection(window.db, 'store_notifications'), {
+        ...imageData,
         type: target.type, lifetime: 'temporary', title, message,
         titleMs: title, messageMs: message, titleEn, messageEn,
         link: link.pathname + link.search + link.hash,
         createdAt: serverTimestamp(),
         expiresAt: Timestamp.fromDate(new Date(Date.now() + 7 * 86400000)), isActive: true
       });
+      imagePicker.reset();
       setStatus('Notifikasi 7 hari berjaya dihantar.', '7-day notification sent.');
     } catch (error) {
       setStatus('Gagal menghantar: ', 'Unable to send: ', error.message);
-    } finally { busy = false; el('send').disabled = false; el('cancel').disabled = false; el('close').disabled = false; }
+    } finally { busy = false; imagePicker.setDisabled(false); el('send').disabled = false; el('cancel').disabled = false; el('close').disabled = false; }
   });
   window.StoreNotificationAdmin = {
     open(type, id, title, message, titleEn = '', messageEn = '') {
       if (busy || !id || !['service', 'stock'].includes(type)) return;
       target = { type, id: String(id) }; noticeStatus = null; statusDetail = ''; translate();
+      imagePicker.reset();
       form.elements.title.value = String(title || '').slice(0, 120);
       form.elements.message.value = String(message || '').slice(0, 1000);
       form.elements.titleEn.value = String(titleEn || '').slice(0, 120);
