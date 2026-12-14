@@ -269,7 +269,7 @@ async function initializeNotifications() {
       detailTime.dateTime = new Date(timestampMs(selected.createdAt)).toISOString();
       detailTime.textContent = timeAgo(timestampMs(selected.createdAt));
       detailLifetime.textContent = permanent(selected)
-        ? (en() ? 'Duration: Permanent' : 'Tempoh: Kekal')
+        ? (en() ? 'Duration: Permanent until admin deletes' : 'Tempoh: Kekal sehingga admin padam')
         : (en() ? 'Duration: 7 days' : 'Tempoh: 7 hari');
       const link = notificationLink(selected);
       detailLink.hidden = !link;
