@@ -58,7 +58,7 @@
       blobUrl = '';
     }
     function translate() {
-      legend.textContent = t('Gambar notifikasi (pilihan)', 'Notification image (optional)');
+      legend.textContent = t('Gambar promosi / pengumuman (pilihan)', 'Promotion / announcement image (optional)');
       help.textContent = t('Satu gambar di atas teks. JPG, PNG atau WebP, maksimum 5 MB.', 'One image above the text. JPG, PNG or WebP, maximum 5 MB.');
       caption.textContent = t('Pilih / tukar gambar', 'Choose / replace image');
       altCaption.textContent = t('Penerangan gambar (pilihan, untuk pembaca skrin)', 'Image description (optional, for screen readers)');
