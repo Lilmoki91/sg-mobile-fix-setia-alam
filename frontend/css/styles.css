@@ -950,52 +950,45 @@ html[data-theme="dark"] #contact-tab #contact-buttons h2 i {
   color: #93c5fd !important;
 }
 
-/* ===== DARK MODE - ABOUT ===== */
-html[data-theme="dark"] #home-tab > section:nth-of-type(5) {
+/* Guna ID tetap: susunan seksyen berubah apabila promosi ditambah. */
+html[data-theme="dark"] #about-section {
   color: #f9fafb !important;
   background-color: #111827 !important;
 }
 
-html[data-theme="dark"] #home-tab > section:nth-of-type(5) > div > div {
+html[data-theme="dark"] #about-section > div > div {
   color: #f9fafb !important;
-  background: linear-gradient(160deg, #1A2A4A, #0A192F) !important;
+  background: linear-gradient(160deg, #1a2a4a, #0a192f) !important;
 }
 
-html[data-theme="dark"] #home-tab > section:nth-of-type(5) h2,
-html[data-theme="dark"] #home-tab > section:nth-of-type(5) h2 i {
-  color: #93c5fd !important;
-}
-
-html[data-theme="dark"] #home-tab > section:nth-of-type(5) p.text-lg {
+html[data-theme="dark"] #about-section p.text-lg {
   color: #f9fafb !important;
 }
 
-html[data-theme="dark"] #home-tab > section:nth-of-type(5) p.bg-yellow-50 {
-  background: rgba(0, 122, 255, 0.2) !important;
-  border: 1px solid #007aff !important;
-  color: #007aff !important;
-  border-radius: 16px;
-  padding: 16px;
-  backdrop-filter: blur(4px);
+html[data-theme="dark"] #about-section .bg-yellow-50 {
+  background: #24334a !important;
+  border-left-color: #fbbf24 !important;
 }
 
-html[data-theme="dark"] #home-tab > section:nth-of-type(5) p.bg-yellow-50 i,
-html[data-theme="dark"] #home-tab > section:nth-of-type(5) p.bg-yellow-50 a {
-  color: #4da3ff !important;
-}
-
-html[data-theme="dark"] #home-tab > section:nth-of-type(5) p.text-blue-500,
-html[data-theme="dark"] #home-tab > section:nth-of-type(5) p.text-blue-600,
-html[data-theme="dark"] #home-tab > section:nth-of-type(5) h2 .text-blue-500 {
+html[data-theme="dark"] #about-section .bg-yellow-50 p {
+  background: none !important;
+  -webkit-text-fill-color: currentColor !important;
   color: #bfdbfe !important;
 }
 
-html[data-theme="dark"] #home-tab > section:nth-of-type(5) a {
-  color: #bfdbfe !important;
+html[data-theme="dark"] #about-section .bg-yellow-50 i {
+  color: #fbbf24 !important;
 }
 
-html[data-theme="dark"] #home-tab > section:nth-of-type(5) a:hover {
-  color: #f9a8d4 !important;
+/* Latar trek dan dot sekata; warna jenama ikon kekal asal. */
+html[data-theme="dark"] #socialScrollContainer,
+html[data-theme="dark"] #socialDotsContainer {
+  background: transparent !important;
+}
+
+html[data-theme="dark"] #socialScrollContainer .social-item {
+  background: #1f2937 !important;
+  color: #e5e7eb !important;
 }
 
 /* ===== DARK MODE - ABOUT POINTS ===== */
