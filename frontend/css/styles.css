@@ -794,16 +794,18 @@ html[data-theme="dark"] nav {
   border-color: #475569 !important;
 }
 
-/* Latar telus mengikut header; keadaan aktif mengikut panel terbuka. */
+/* Latar bulat aktif mengikut halaman pengumuman yang sedang dipaparkan. */
 #notifications-bell {
   background: transparent !important;
   color: #374151 !important;
+  border-radius: 50%;
+  flex-shrink: 0;
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-#notifications-bell[aria-expanded="true"] {
-  background: #94a3b8 !important;
-  color: #111827 !important;
+#notifications-bell[aria-current="page"] {
+  background: #334155 !important;
+  color: #ffffff !important;
 }
 
 #notifications-bell:focus-visible {
@@ -821,9 +823,9 @@ html[data-theme="dark"] #notifications-bell {
   color: #f9fafb !important;
 }
 
-html[data-theme="dark"] #notifications-bell[aria-expanded="true"] {
-  background: #64748b !important;
-  color: #ffffff !important;
+html[data-theme="dark"] #notifications-bell[aria-current="page"] {
+  background: #e2e8f0 !important;
+  color: #0f172a !important;
 }
 
 #notifications-dot {
