@@ -78,6 +78,7 @@
   <link rel="stylesheet" href="css/profile.css">
   <link rel="stylesheet" href="css/booking-notifications.css">
   <link rel="stylesheet" href="css/store-notifications.css">
+  <link rel="stylesheet" href="css/promotions.css?v=1">
   <style>
     html.auth-locked body > :not(#auth-overlay):not(script):not(style) { visibility: hidden !important; }
 
@@ -327,6 +328,13 @@
   </div>
 </div>
             
+<!-- Promosi servis dan telefon berkongsi data admin; loceng untuk pengumuman sahaja. -->
+<section id="home-promotions" aria-labelledby="promotions-title" hidden>
+  <h2 id="promotions-title" class="text-3xl font-bold text-blue-800">Promosi</h2>
+  <div id="promotions-track" tabindex="0" role="region" aria-labelledby="promotions-title"></div>
+  <div id="promotions-dots" role="group" hidden></div>
+</section>
+
 <!-- ==================== GAMBAR KEDAI ==================== -->
 <section id="Gambar-Kedai" class="container mx-auto text-center px-3 mb-2 mt-16">
   <h1 class="text-3xl font-bold text-blue-800 mb-6" data-i18n-key="GalleryTitle">Gambar Kedai</h1>
@@ -1046,7 +1054,7 @@
   <script src="js/phones.js" defer></script>
 
   <!-- 📌 MAIN.JS (Dimuatkan paling akhir) 📌 -->
-  <script type="module" src="js/hook/main.js?v=5"></script>
+  <script type="module" src="js/hook/main.js?v=6"></script>
 </body>
 </html>
 <!-- =============================================== -->
