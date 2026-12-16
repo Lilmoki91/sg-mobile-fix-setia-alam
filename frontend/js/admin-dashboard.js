@@ -572,6 +572,7 @@
     const service = allServices.find(s => s.id === id);
     if (!service) return;
 
+    window.AdminContentAI.invalidate(serviceForm);
     document.getElementById('service-id').value = service.id;
     document.getElementById('service-title-ms').value = service.titleMs || '';
     document.getElementById('service-title-en').value = service.titleEn || '';
@@ -890,6 +891,7 @@
       wrapper.append(caption, input);
       form.append(wrapper);
     }
+    window.AdminContentAI.mount(form, fields, () => ({ type: item.type, displayLifetime: item.lifetime }));
     const imagePicker = window.NotificationImageAdmin.mount(form, item);
     notificationEditorImage = imagePicker;
     const actions = document.createElement('div');
