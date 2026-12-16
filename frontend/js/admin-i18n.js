@@ -2,6 +2,14 @@
 (function () {
   'use strict';
   const words = {
+    'Promosi & Pengumuman': 'Promotions & Announcements',
+    'Promosi servis dan telefon dipaparkan di laman utama. Pengumuman sahaja masuk ke loceng. Pilih tempoh 7 hari atau kekal; jangan masukkan data peribadi pelanggan.': 'Service and phone promotions appear on the homepage. Only announcements appear in the bell. Choose 7 days or permanent; do not include customer personal data.',
+    'Tempoh Paparan': 'Display Duration',
+    'Promosi Servis': 'Service Promotion',
+    'Promosi Telefon': 'Phone Promotion',
+    'Terbitkan': 'Publish',
+    'Senarai Promosi & Pengumuman': 'Promotion & Announcement List',
+    'Pautan dalaman sahaja. Promosi tanpa pautan membuka katalog mengikut kategori. Untuk akses produk tertentu, cipta promosi daripada kad servis atau telefon.': 'Internal links only. Promotions without a link open the relevant catalogue. For a specific product, create a promotion from its service or phone card.',
     'Notifikasi Awam': 'Public Notifications',
     'Pilih kekal sehingga admin padam atau sementara 7 hari untuk semua kategori, termasuk servis dan telefon dijual. Jangan masukkan data peribadi pelanggan.': 'Choose permanent until admin deletion or temporary for 7 days for all categories, including services and phones for sale. Do not include customer personal data.',
     'Tempoh Notifikasi': 'Notification Lifetime',
@@ -164,13 +172,15 @@
     window.translations[lang] = window.translations[lang] || {};
     window.translations[lang].AdminFilterAll = lang === 'en' ? 'All' : 'Semua';
     window.translations[lang].ServiceNotificationHelp = lang === 'en'
-      ? 'Save the service first, then click Notification and choose 7 days or permanent on an active service card below.'
-      : 'Simpan servis dahulu, kemudian klik Notifikasi dan pilih tempoh 7 hari atau kekal pada kad servis aktif di bawah.';
+      ? 'Save the service first, then click Promotion on an active card to publish a homepage promotion for 7 days or permanently.'
+      : 'Simpan servis dahulu, kemudian klik Promosi pada kad aktif untuk menerbitkan promosi laman utama selama 7 hari atau kekal.';
     window.translations[lang].PhoneNotificationHelp = lang === 'en'
-      ? 'Save and publish the product first, then click Notification and choose 7 days or permanent on its card below.'
-      : 'Simpan dan terbitkan produk dahulu, kemudian klik Notifikasi dan pilih tempoh 7 hari atau kekal pada kad produk di bawah.';
+      ? 'Save and publish the product first, then click Promotion on its card. Delete the promotion when the phone is sold.'
+      : 'Simpan dan terbitkan produk dahulu, kemudian klik Promosi pada kadnya. Padam promosi apabila telefon sudah terjual.';
   });
   function translate() {
+    const contentTab = document.getElementById('admin-content-tab-label');
+    if (contentTab) contentTab.textContent = t('Promosi & Pengumuman');
     const header = document.querySelector('#admin-header h1');
     if (header) header.textContent = t('Panel Admin');
     document.title = `${t('Panel Admin')} - SG Mobile Fix Setia Alam`;
