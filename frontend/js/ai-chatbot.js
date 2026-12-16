@@ -1136,10 +1136,14 @@ async function initChatbot() {
   });
   resetButton?.addEventListener("click", resetChat);
   document.addEventListener("keydown", (event) => { if (event.key === "Escape" && windowElement.classList.contains("visible")) { event.preventDefault(); hideChat(); } });
-  document.querySelectorAll(".mobile-bottom-nav [data-nav]").forEach((link) => { link.addEventListener("click", () => hideChat(false)); });
-  // Menu sisi (Telefon Dijual, Profil Saya) menukar tab di belakang chatbot; tutup chatbot supaya halaman baharu kelihatan.
+  window.addEventListener('sgm-tab-changing', () => hideChat(false));
+  // Delegasi juga meliputi nav yang dicipta selepas init chatbot oleh modul async.
+  // Fasa capture menutup chatbot sebelum handler menu menghentikan propagation.
   document.addEventListener("click", (event) => {
-    if (event.target.closest("#phones-menu-action, #profile-menu-action")) hideChat(false);
+    if (!(event.target instanceof Element)) return;
+    if (event.target.closest('.mobile-bottom-nav [data-nav], #bottom-menu-button, #notifications-bell, #phones-menu-action, #profile-menu-action, #mobile-menu a.menu-link')) {
+      hideChat(false);
+    }
   }, true);
   updateChatBounds();
   updateScrollDownButton();
