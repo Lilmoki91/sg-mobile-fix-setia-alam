@@ -31,7 +31,7 @@ async function loadLocalJSON() {
         // Muat arahan terkini termasuk penapisan keselamatan mengikut konteks.
         const [personaRes, promptRes] = await Promise.all([
             fetch('./js/persona-tiara-ai.json?v=4', { cache: 'no-store' }),
-            fetch('./js/prompt-tiara-ai.json?v=10', { cache: 'no-store' })
+            fetch('./js/prompt-tiara-ai.json?v=11', { cache: 'no-store' })
         ]);
 
         // Semak sama ada ia betul-betul fail JSON (bukan page HTML 404)
@@ -495,7 +495,7 @@ Peraturan Pengumuman & Promosi (WAJIB PATUH):
 - Bezakan harga biasa katalog dengan harga promosi yang dinyatakan secara jelas. Jika bercanggah atau produk/varian tidak dapat dipadankan, terangkan perbezaan dan minta pengesahan staf; jangan pilih harga sendiri. Promosi tidak membuktikan stok tersedia dan tidak mengatasi status reserved/sold/stok 0 dalam katalog.
 - Bacaan gagal tidak bermaksud tiada tawaran. Jangan guna sejarah perbualan sebagai promosi terkini. Rekod yang tidak lagi ada dalam data semasa tidak boleh dipromosikan sebagai masih aktif.
 - Pengumuman boleh menyatakan perubahan operasi khas; petik sebagai pengumuman dengan tarikh/syarat sebenar. Jangan menganggap ia berkuat kuasa hari ini jika tarikh tidak jelas; minta pengesahan kedai.
-- Untuk melihat pengumuman, sertakan [Lihat pengumuman](#notifications-tab) atau [View announcements](#notifications-tab). Untuk promosi, gunakan [Lihat promosi](#home-tab) atau [View promotions](#home-tab). Senarai servis dan telefon masih menggunakan #services-tab dan #phones-tab.
+- Untuk melihat pengumuman, sertakan [Lihat pengumuman](#notifications-tab) atau [View announcements](#notifications-tab). Untuk promosi, WAJIB gunakan [Lihat promosi](#home-promotions) atau [View promotions](#home-promotions) supaya terus ke kad promosi. Jangan gunakan #home-tab untuk promosi. Senarai servis dan telefon masih menggunakan #services-tab dan #phones-tab.
 - Jika ditanya kemampuan Tiara, sebut juga semakan pengumuman, promosi servis dan promosi jualan telefon berdasarkan data semasa.
 - Akses ini baca sahaja: jangan mendakwa sudah menerbitkan, mengedit, memadam, menandakan notifikasi dibaca, menebus promosi atau menempah stok. Pengesahan tawaran/pembelian melalui WhatsApp rasmi kedai.
 
@@ -920,13 +920,28 @@ async function initChatbot() {
     if (restoreFocus) toggle.focus({ preventScroll: true });
   };
   // Pautan CTA hanya membuka destinasi dalaman yang dibenarkan.
-  const internalTabs = new Set(["booking-tab", "services-tab", "phones-tab", "notifications-tab", "home-tab"]);
-  messages.addEventListener("click", (event) => {
+  const internalTabs = new Set(["booking-tab", "services-tab", "phones-tab", "notifications-tab", "home-tab", "home-promotions"]);
+  const waitForPromotionCards = () => new Promise(resolve => {
+    const section = document.getElementById("home-promotions");
+    const track = document.getElementById("promotions-track");
+    if (!section || !track) { resolve(null); return; }
+    const ready = () => !section.hidden && track.querySelector(".promotion-card");
+    if (ready()) { resolve(section); return; }
+    // Snapshot Firebase mungkin belum selesai ketika CTA diklik.
+    const observer = new MutationObserver(() => { if (ready()) finish(section); });
+    const timer = setTimeout(() => finish(null), 12000);
+    const finish = value => { clearTimeout(timer); observer.disconnect(); resolve(value); };
+    observer.observe(section, { attributes: true, attributeFilter: ["hidden"], childList: true, subtree: true });
+  });
+  messages.addEventListener("click", async (event) => {
     const link = event.target.closest('a[data-chatbot-tab]');
     if (!link || !messages.contains(link)) return;
     event.preventDefault();
-    const tabId = link.dataset.chatbotTab;
-    if (!internalTabs.has(tabId)) return;
+    const destination = link.dataset.chatbotTab;
+    if (!internalTabs.has(destination)) return;
+    // #home-tab dalam jawapan lama juga digunakan sebagai CTA promosi.
+    const isPromotion = destination === "home-promotions" || destination === "home-tab";
+    const tabId = isPromotion ? "home-tab" : destination;
     if (!document.getElementById(tabId) || typeof window.showTab !== "function") {
       addMessage(document.documentElement.lang === "en"
         ? "This section is unavailable. Please contact the shop via WhatsApp."
@@ -945,6 +960,24 @@ async function initChatbot() {
     document.querySelectorAll(".mobile-bottom-nav a").forEach(item => {
       item.classList.toggle("active", item.dataset.nav === tabId);
     });
+    if (isPromotion) {
+      const section = await waitForPromotionCards();
+      // Jangan tarik pengguna kembali jika mereka sudah berpindah tab.
+      if (!document.getElementById("home-tab")?.classList.contains("active")) return;
+      if (!section) {
+        addMessage(document.documentElement.lang === "en"
+          ? "Promotion cards are not available yet. Please try again or contact the shop via WhatsApp."
+          : "Kad promosi belum tersedia. Sila cuba lagi atau hubungi kedai melalui WhatsApp.", false);
+        showChat();
+        return;
+      }
+      // Tunggu susun atur selepas tab dibuka; gantikan skrol ke atas daripada showTab.
+      await new Promise(resolve => requestAnimationFrame(resolve));
+      if (!document.getElementById("home-tab")?.classList.contains("active")) return;
+      document.getElementById("promotions-track")?.focus({ preventScroll: true });
+      section.scrollIntoView({ behavior: "instant", block: "start" });
+      return;
+    }
     const focusTarget = tabId === "booking-tab"
       ? document.querySelector('#booking-form input:not([type="hidden"])')
       : document.getElementById({
@@ -962,7 +995,7 @@ async function initChatbot() {
       const escapeHTML = value => value.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
       const formatText = value => escapeHTML(value)
         // Proses pautan sekali sahaja supaya pautan Markdown tidak bersarang.
-        .replace(/\[([^\]]+)\]\((#(?:booking|services|phones|notifications|home)-tab|https?:\/\/[^\s)]+)\)|(https?:\/\/[^\s<]+)/g,
+        .replace(/\[([^\]]+)\]\((#(?:(?:booking|services|phones|notifications|home)-tab|home-promotions)|https?:\/\/[^\s)]+)\)|(https?:\/\/[^\s<]+)/g,
           (match, label, markdownUrl, plainUrl) => {
             const url = markdownUrl || plainUrl;
             if (url.startsWith("#") && internalTabs.has(url.slice(1))) {
