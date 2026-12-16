@@ -35,6 +35,10 @@
   </form>`;
   document.body.append(dialog);
   const form = dialog.querySelector('form');
+  window.AdminContentAI.mount(form, {
+    titleMs: form.elements.title, messageMs: form.elements.message,
+    titleEn: form.elements.titleEn, messageEn: form.elements.messageEn
+  }, () => ({ type: target?.type, target: target?.id, displayLifetime: form.elements.lifetime.value }));
   const el = name => dialog.querySelector(`[data-notice="${name}"]`);
   const imageHost = document.createElement('div');
   el('status').before(imageHost);
@@ -114,6 +118,7 @@
   window.StoreNotificationAdmin = {
     open(type, id, title, message, titleEn = '', messageEn = '') {
       if (busy || !id || !['service', 'stock'].includes(type)) return;
+      window.AdminContentAI.invalidate(form);
       target = { type, id: String(id) }; noticeStatus = null; statusDetail = '';
       form.elements.lifetime.value = 'temporary';
       translate();
