@@ -549,7 +549,7 @@
       const notify = document.createElement('button');
       notify.type = 'button';
       notify.className = 'btn-action bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold py-2 px-3 rounded-lg disabled:opacity-50';
-      notify.textContent = t('Notifikasi (7 hari / kekal)', 'Notification (7 days / permanent)');
+      notify.textContent = t('Promosi (7 hari / kekal)', 'Promotion (7 days / permanent)');
       notify.disabled = service.active === false;
       notify.addEventListener('click', () => {
         window.StoreNotificationAdmin?.open('service', service.id, service.titleMs || service.titleEn,
@@ -833,9 +833,9 @@
       });
       notificationForm.reset();
       notificationImage.reset();
-      status.textContent = lifetime === 'permanent'
-        ? t('Notifikasi kekal dihantar sehingga admin padam.', 'Permanent notification sent until deleted by admin.')
-        : t('Notifikasi sementara dihantar untuk 7 hari.', 'Temporary notification sent for 7 days.');
+      status.textContent = type === 'announcement'
+        ? t('Pengumuman diterbitkan pada loceng.', 'Announcement published in the bell.')
+        : t('Promosi diterbitkan di laman utama.', 'Promotion published on the homepage.');
       refreshStoreNotifications();
     } catch (error) {
       console.error('Gagal menghantar notifikasi:', error);
@@ -863,7 +863,7 @@
     form.className = 'space-y-3 mt-4 border-t pt-4';
     const heading = document.createElement('h4');
     heading.className = 'font-bold';
-    heading.textContent = t('Edit notifikasi', 'Edit notification');
+    heading.textContent = t('Edit promosi / pengumuman', 'Edit promotion / announcement');
     const note = document.createElement('p');
     note.className = 'text-xs text-gray-500';
     note.textContent = t('Tarikh terbit, tempoh dan pautan tidak diubah.', 'Publication date, lifetime and link will remain unchanged.');
@@ -946,7 +946,7 @@
         imagePicker.destroy();
         notificationEditorImage = null;
         form.remove();
-        document.getElementById('store-notification-admin-status').textContent = t('Notifikasi berjaya dikemas kini.', 'Notification updated successfully.');
+        document.getElementById('store-notification-admin-status').textContent = t('Promosi / pengumuman berjaya dikemas kini.', 'Promotion / announcement updated successfully.');
         document.getElementById('store-notifications-refresh')?.focus();
         await refreshStoreNotifications();
       } catch (error) {
@@ -982,7 +982,7 @@
       if (notificationEditor) return;
       items.sort((a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
       list.replaceChildren();
-      if (!items.length) list.textContent = t('Tiada notifikasi.', 'No notifications.');
+      if (!items.length) list.textContent = t('Tiada promosi atau pengumuman.', 'No promotions or announcements.');
       for (const item of items) {
         const row = document.createElement('div');
         row.className = 'border rounded-xl p-3';
@@ -999,6 +999,10 @@
         const permanent = item.lifetime === 'permanent' && item.expiresAt == null;
         info.textContent = permanent ? t('Kekal sehingga admin padam', 'Permanent until deleted')
           : t('Tamat: ', 'Expires: ') + (item.expiresAt?.toDate?.().toLocaleString(document.documentElement.lang === 'en' ? 'en-MY' : 'ms-MY') || '-');
+        const destination = item.type === 'service' ? t('Promosi Servis · Laman utama', 'Service Promotion · Homepage')
+          : item.type === 'stock' ? t('Promosi Telefon · Laman utama', 'Phone Promotion · Homepage')
+            : t('Pengumuman · Loceng', 'Announcement · Bell');
+        info.textContent = `${destination} — ${info.textContent}`;
         const edit = document.createElement('button');
         edit.type = 'button';
         edit.className = 'text-sm text-blue-600 font-semibold mr-4';
@@ -1013,7 +1017,7 @@
             alert(t('Simpan atau batalkan suntingan dahulu.', 'Save or cancel your edit first.'));
             return;
           }
-          if (!confirm(t('Padam notifikasi ini?', 'Delete this notification?'))) return;
+          if (!confirm(t('Padam promosi / pengumuman ini?', 'Delete this promotion / announcement?'))) return;
           remove.disabled = true;
           try { await deleteDoc(doc(window.db, 'store_notifications', item.id)); await refreshStoreNotifications(); }
           catch (error) { alert(error.message); }
