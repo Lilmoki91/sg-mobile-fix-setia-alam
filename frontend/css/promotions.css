@@ -17,6 +17,7 @@
 #promotions-dots { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; margin-top: 12px; }
 #promotions-dots button { position: relative; flex: 0 0 auto; width: 8px; height: 8px; border: 0; padding: 0; border-radius: 999px; background: #d1d5db; cursor: pointer; transition: width 200ms ease, background-color 200ms ease; }
 #promotions-dots button::before { content: ''; position: absolute; inset: -8px -3px; }
+#promotions-dots button:hover { background: #9ca3af; }
 #promotions-dots button[aria-current="true"] { width: 20px; background: #2563eb; }
 #home-promotions :is(a, button, [tabindex]):focus-visible { outline: 3px solid #0284c7; outline-offset: 3px; }
 #promotions-track:focus-visible { outline-offset: 0; }
@@ -25,8 +26,6 @@ html[data-theme="dark"] .promotion-caption { color: #cbd5e1; }
 html[data-theme="dark"] .promotion-category { color: #7dd3fc; }
 html[data-theme="dark"] .promotion-media { background: #0f172a; }
 html[data-theme="dark"] .promotion-placeholder { background: linear-gradient(135deg, #164e63, #312e81); color: #a5f3fc; }
-html[data-theme="dark"] #promotions-dots button { background: #64748b; }
-html[data-theme="dark"] #promotions-dots button[aria-current="true"] { background: #38bdf8; }
 @media (min-width: 768px) { .promotion-card { flex-basis: calc((100% - 24px) / 2); } }
 @media (min-width: 1100px) { .promotion-card { flex-basis: calc((100% - 48px) / 3); } }
 @media (prefers-reduced-motion: reduce) { #promotions-dots button { transition: none; } }
