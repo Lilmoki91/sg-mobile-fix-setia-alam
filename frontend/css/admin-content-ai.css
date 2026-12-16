@@ -1,0 +1,13 @@
+.admin-content-ai { margin: 10px 0 16px; padding: 12px; border: 1px solid #bfdbfe; border-radius: 12px; background: #eff6ff; color: #1e293b; font-weight: 400; }
+.admin-content-ai-row { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
+.admin-content-ai-row label { display: flex; flex: 1 1 150px; flex-direction: column; gap: 4px; min-width: 0; font-size: 14px; font-weight: 600; }
+.admin-content-ai select { width: 100%; min-height: 44px; padding: 8px; border: 1px solid #94a3b8; border-radius: 8px; background: #fff; color: #1e293b; font-size: 16px; }
+.admin-content-ai button { min-height: 44px; padding: 10px 16px; border: 0; border-radius: 8px; background: #2563eb; color: #fff; font-size: 14px; font-weight: 700; cursor: pointer; }
+.admin-content-ai button:hover:not(:disabled) { background: #1d4ed8; }
+.admin-content-ai button:disabled, .admin-content-ai select:disabled { opacity: .6; cursor: wait; }
+.admin-content-ai :is(button, select):focus-visible { outline: 3px solid #38bdf8; outline-offset: 2px; }
+.admin-content-ai p { margin: 8px 0 0; font-size: 12px; line-height: 1.5; color: #475569; }
+html[data-theme="dark"] .admin-content-ai { background: #17243a; border-color: #334e74; color: #e2e8f0; }
+html[data-theme="dark"] .admin-content-ai select { background: #1f2937; border-color: #64748b; color: #f9fafb; }
+html[data-theme="dark"] .admin-content-ai p { color: #cbd5e1; }
+@media (max-width: 480px) { .admin-content-ai button { width: 100%; } }
