@@ -919,8 +919,8 @@ async function initChatbot() {
     document.body.classList.remove("chatbot-open"); toggle.setAttribute("aria-expanded", "false");
     if (restoreFocus) toggle.focus({ preventScroll: true });
   };
-  // Hanya tiga destinasi dalaman dibenarkan; katalog menggunakan aliran muatan sedia ada.
-  const internalTabs = new Set(["booking-tab", "services-tab", "phones-tab"]);
+  // Pautan CTA hanya membuka destinasi dalaman yang dibenarkan.
+  const internalTabs = new Set(["booking-tab", "services-tab", "phones-tab", "notifications-tab", "home-tab"]);
   messages.addEventListener("click", (event) => {
     const link = event.target.closest('a[data-chatbot-tab]');
     if (!link || !messages.contains(link)) return;
@@ -936,6 +936,9 @@ async function initChatbot() {
     hideChat(false);
     if (tabId === "phones-tab" && document.getElementById("phones-menu-action")) {
       document.getElementById("phones-menu-action").click();
+    } else if (tabId === "notifications-tab" && document.getElementById("notifications-bell")?.dataset.notificationNavigation === "true") {
+      // Guna aliran loceng supaya fragmen notifikasi turut dimuatkan / dicuba semula.
+      document.getElementById("notifications-bell").click();
     } else {
       window.showTab(tabId);
     }
@@ -944,7 +947,11 @@ async function initChatbot() {
     });
     const focusTarget = tabId === "booking-tab"
       ? document.querySelector('#booking-form input:not([type="hidden"])')
-      : document.getElementById(tabId === "services-tab" ? "service-search" : "phones-search");
+      : document.getElementById({
+        "services-tab": "service-search",
+        "phones-tab": "phones-search",
+        "notifications-tab": "notifications-title"
+      }[tabId] || tabId);
     focusTarget?.focus({ preventScroll: true });
   });
 
@@ -955,7 +962,7 @@ async function initChatbot() {
       const escapeHTML = value => value.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
       const formatText = value => escapeHTML(value)
         // Proses pautan sekali sahaja supaya pautan Markdown tidak bersarang.
-        .replace(/\[([^\]]+)\]\((#(?:booking|services|phones)-tab|https?:\/\/[^\s)]+)\)|(https?:\/\/[^\s<]+)/g,
+        .replace(/\[([^\]]+)\]\((#(?:booking|services|phones|notifications|home)-tab|https?:\/\/[^\s)]+)\)|(https?:\/\/[^\s<]+)/g,
           (match, label, markdownUrl, plainUrl) => {
             const url = markdownUrl || plainUrl;
             if (url.startsWith("#") && internalTabs.has(url.slice(1))) {
