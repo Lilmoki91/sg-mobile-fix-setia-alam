@@ -49,6 +49,9 @@ export function initBottomNavigation() {
 }
 
 export function showTab(tabId) {
+  if (!document.getElementById(tabId)) return;
+  // Tutup lapisan UI sebelum tab dipaparkan, termasuk navigasi melalui kod.
+  window.dispatchEvent(new CustomEvent('sgm-tab-changing', { detail: { tabId } }));
   document.querySelectorAll('.tab-content').forEach((tab) => {
     tab.classList.toggle('active', tab.id === tabId);
     if (tab.id === 'profile-view') tab.style.display = tab.id === tabId ? 'block' : 'none';
