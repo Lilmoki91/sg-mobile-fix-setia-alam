@@ -124,7 +124,7 @@
           <i class="fas fa-comments" aria-hidden="true"></i> <span data-phone-text="testimonialMenu">Video Testimoni</span>
         </button>
         <button type="button" class="admin-tab-btn bg-gray-200 text-gray-700" data-tab="notifications">
-          <i class="fas fa-bell" aria-hidden="true"></i> <span>Notifikasi</span>
+          <i class="fas fa-bullhorn" aria-hidden="true"></i> <span id="admin-content-tab-label">Promosi &amp; Pengumuman</span>
         </button>
         <button type="button" class="admin-tab-btn bg-gray-200 text-gray-700" data-tab="gallery">
           <i class="fas fa-images" aria-hidden="true"></i> <span>Gambar Kedai</span>
@@ -421,11 +421,11 @@
 
         <section id="admin-notifications-panel" class="hidden" aria-labelledby="notification-admin-title">
           <div class="admin-card p-5 mb-6">
-            <h2 id="notification-admin-title" class="text-lg font-bold mb-2">Notifikasi Awam</h2>
-            <p class="text-sm text-gray-500 mb-4">Pilih kekal sehingga admin padam atau sementara 7 hari untuk semua kategori, termasuk servis dan telefon dijual. Jangan masukkan data peribadi pelanggan.</p>
+            <h2 id="notification-admin-title" class="text-lg font-bold mb-2">Promosi &amp; Pengumuman</h2>
+            <p class="text-sm text-gray-500 mb-4">Promosi servis dan telefon dipaparkan di laman utama. Pengumuman sahaja masuk ke loceng. Pilih tempoh 7 hari atau kekal; jangan masukkan data peribadi pelanggan.</p>
             <form id="store-notification-form" class="space-y-4">
               <div>
-                <label for="store-notification-lifetime" class="block text-sm font-semibold mb-1">Tempoh Notifikasi</label>
+                <label for="store-notification-lifetime" class="block text-sm font-semibold mb-1">Tempoh Paparan</label>
                 <select id="store-notification-lifetime" class="w-full border rounded-xl px-4 py-2" required>
                   <option value="permanent">Kekal — sehingga admin padam</option>
                   <option value="temporary">Sementara — 7 hari</option>
@@ -434,9 +434,9 @@
               <div>
                 <label for="store-notification-type" class="block text-sm font-semibold mb-1">Kategori</label>
                 <select id="store-notification-type" class="w-full border rounded-xl px-4 py-2" required>
-                  <option value="stock">Stok Telefon</option>
-                  <option value="service">Servis</option>
                   <option value="announcement">Pengumuman</option>
+                  <option value="service">Promosi Servis</option>
+                  <option value="stock">Promosi Telefon</option>
                 </select>
               </div>
               <div>
@@ -459,12 +459,12 @@
               <div>
                 <label for="store-notification-link" class="block text-sm font-semibold mb-1">Link (pilihan)</label>
                 <input id="store-notification-link" type="text" maxlength="500" placeholder="/phones atau /servis" aria-describedby="store-notification-link-help" class="w-full border rounded-xl px-4 py-2">
-                <p id="store-notification-link-help" class="text-xs text-gray-500 mt-1">Pautan dalaman sahaja. Kosongkan untuk notifikasi tanpa pautan.</p>
+                <p id="store-notification-link-help" class="text-xs text-gray-500 mt-1">Pautan dalaman sahaja. Promosi tanpa pautan membuka katalog mengikut kategori. Untuk akses produk tertentu, cipta promosi daripada kad servis atau telefon.</p>
               </div>
-              <button type="submit" id="store-notification-submit" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-5 py-3 rounded-xl disabled:opacity-60">Hantar Notifikasi</button>
+              <button type="submit" id="store-notification-submit" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-5 py-3 rounded-xl disabled:opacity-60">Terbitkan</button>
               <p id="store-notification-admin-status" class="text-sm text-gray-600" role="status" aria-live="polite"></p>
             </form>
-            <h3 class="font-bold mt-6 mb-3">Senarai Notifikasi</h3>
+            <h3 class="font-bold mt-6 mb-3">Senarai Promosi &amp; Pengumuman</h3>
             <button id="store-notifications-refresh" type="button" class="text-sm font-semibold text-blue-600 mb-3">Muat semula / Bersihkan tamat tempoh</button>
             <div id="store-notifications-admin-list" class="space-y-3"></div>
           </div>
