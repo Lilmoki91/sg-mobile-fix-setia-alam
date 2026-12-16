@@ -22,12 +22,12 @@
     <fieldset class="admin-notice-language" lang="ms">
       <legend>Bahasa Malaysia (BM)</legend>
       <label class="block"><span data-notice="title"></span><input name="title" maxlength="120" required class="w-full border rounded-xl px-4 py-2"></label>
-      <label class="block"><span data-notice="message"></span><textarea name="message" maxlength="1000" rows="4" required placeholder="Tulis mesej notifikasi Bahasa Malaysia…" class="w-full border rounded-xl px-4 py-2"></textarea></label>
+      <label class="block"><span data-notice="message"></span><textarea name="message" maxlength="1000" rows="4" required placeholder="Tulis caption promosi Bahasa Malaysia…" class="w-full border rounded-xl px-4 py-2"></textarea></label>
     </fieldset>
     <fieldset class="admin-notice-language" lang="en">
       <legend>English (EN)</legend>
       <label class="block"><span data-notice="titleEn"></span><input name="titleEn" maxlength="120" class="w-full border rounded-xl px-4 py-2"></label>
-      <label class="block"><span data-notice="messageEn"></span><textarea name="messageEn" maxlength="1000" rows="4" placeholder="Write your English notification message…" class="w-full border rounded-xl px-4 py-2"></textarea></label>
+      <label class="block"><span data-notice="messageEn"></span><textarea name="messageEn" maxlength="1000" rows="4" placeholder="Write your English promotion caption…" class="w-full border rounded-xl px-4 py-2"></textarea></label>
     </fieldset>
     <p class="text-xs" data-notice="languageHelp"></p>
     <p role="status" aria-live="polite" data-notice="status"></p>
@@ -45,21 +45,21 @@
     el('status').textContent = t(ms, en) + detail;
   }
   function translate() {
-    el('heading').textContent = t('Notifikasi servis / telefon', 'Service / phone notification');
-    el('lifetimeLabel').textContent = t('Tempoh Notifikasi', 'Notification Lifetime');
+    el('heading').textContent = t('Promosi servis / telefon', 'Service / phone promotion');
+    el('lifetimeLabel').textContent = t('Tempoh Promosi', 'Promotion Duration');
     el('temporary').textContent = t('Sementara — 7 hari', 'Temporary — 7 days');
     el('permanent').textContent = t('Kekal — sehingga admin padam', 'Permanent — until admin deletes');
-    el('help').textContent = t('Pelanggan boleh membaca mesej melalui loceng notifikasi atau butang Baca mesej admin pada kad. Pilih 7 hari untuk tamat secara automatik, atau kekal tanpa tarikh tamat sehingga admin memadamnya di panel Notifikasi → Senarai Notifikasi → Padam.', 'Customers can read the message from the notification bell or the Read admin message button on the card. Choose 7 days for automatic expiry, or permanent with no expiry until an admin deletes it under Notifications → Notification List → Delete.');
+    el('help').textContent = t('Kad dipaparkan di bahagian Promosi pada laman utama, bukan loceng. Tambah gambar dan caption ringkas; CTA membuka servis atau telefon ini. Pilih 7 hari atau kekal. Padam promosi yang tidak lagi tersedia melalui panel Promosi & Pengumuman.', 'The card appears in homepage Promotions, not the bell. Add an image and short caption; the CTA opens this service or phone. Choose 7 days or permanent. Delete unavailable offers in Promotions & Announcements.');
     el('title').textContent = t('Tajuk (BM)', 'Title (BM)');
-    el('message').textContent = t('Mesej (BM)', 'Message (BM)');
+    el('message').textContent = t('Caption (BM)', 'Caption (BM)');
     el('titleEn').textContent = t('Tajuk (EN, pilihan)', 'Title (EN, optional)');
-    el('messageEn').textContent = t('Mesej (EN, pilihan)', 'Message (EN, optional)');
+    el('messageEn').textContent = t('Caption (EN, pilihan)', 'Caption (EN, optional)');
     el('languageHelp').textContent = t('Isi kedua-dua bahasa untuk paparan dwibahasa. Jika English kosong, teks BM digunakan.', 'Fill in both languages for bilingual display. If English is empty, BM text is used.');
     if (noticeStatus) el('status').textContent = t(...noticeStatus) + statusDetail;
-    el('send').textContent = t('Hantar Notifikasi', 'Send Notification');
+    el('send').textContent = t('Terbitkan Promosi', 'Publish Promotion');
     el('cancel').textContent = t('Batal', 'Cancel');
-    el('close').setAttribute('aria-label', t('Tutup notifikasi', 'Close notification'));
-    el('close').title = t('Tutup notifikasi', 'Close notification');
+    el('close').setAttribute('aria-label', t('Tutup promosi', 'Close promotion'));
+    el('close').title = t('Tutup promosi', 'Close promotion');
   }
   const closeDialog = () => { if (!busy) dialog.close(); };
   el('cancel').addEventListener('click', closeDialog);
@@ -103,9 +103,9 @@
       });
       imagePicker.reset();
       if (lifetime === 'permanent') {
-        setStatus('Notifikasi kekal berjaya dihantar. Padam secara manual di panel Notifikasi.', 'Permanent notification sent. Delete it manually in the Notifications panel.');
+        setStatus('Promosi kekal diterbitkan di laman utama. Padam melalui panel Promosi & Pengumuman.', 'Permanent promotion published on the homepage. Delete it in Promotions & Announcements.');
       } else {
-        setStatus('Notifikasi 7 hari berjaya dihantar.', '7-day notification sent.');
+        setStatus('Promosi diterbitkan di laman utama selama 7 hari.', 'Promotion published on the homepage for 7 days.');
       }
     } catch (error) {
       setStatus('Gagal menghantar: ', 'Unable to send: ', error.message);
@@ -128,7 +128,7 @@
       form.scrollTop = 0;
       el('close').focus({ preventScroll: true });
     },
-    label: () => t('Notifikasi (7 hari / kekal)', 'Notification (7 days / permanent)')
+    label: () => t('Promosi (7 hari / kekal)', 'Promotion (7 days / permanent)')
   };
   document.addEventListener('admin-language', translate);
 })();
