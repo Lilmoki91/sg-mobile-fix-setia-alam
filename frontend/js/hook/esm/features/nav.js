@@ -56,5 +56,9 @@ export function showTab(tabId) {
     tab.classList.toggle('active', tab.id === tabId);
     if (tab.id === 'profile-view') tab.style.display = tab.id === tabId ? 'block' : 'none';
   });
+  // Loceng ialah pautan halaman, bukan butang panel dropdown.
+  const bell = document.getElementById('notifications-bell');
+  if (tabId === 'notifications-tab') bell?.setAttribute('aria-current', 'page');
+  else bell?.removeAttribute('aria-current');
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
