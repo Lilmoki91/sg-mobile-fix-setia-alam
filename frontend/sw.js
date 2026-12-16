@@ -1,11 +1,14 @@
-const CACHE_NAME = 'sg-mobile-fix-V26';
+const CACHE_NAME = 'sg-mobile-fix-V27';
 
 // Hanya aset awam. Jangan cache shell login, respons API atau data pengguna.
 const urlsToCache = [
   '/css/styles.css?v=5',
   '/css/auth.css',
   '/js/auth-client.js',
-  '/js/hook/main.js?v=5',
+  '/js/hook/main.js?v=6',
+  '/css/promotions.css?v=1',
+  '/js/hook/esm/features/promotions.js?v=1',
+  '/js/hook/esm/features/notifications.js?v=2',
   '/js/services-ui.js?v=6',
   '/js/hook/esm/features/filter.js?v=5',
   '/js/hook/esm/features/testimonials.js?v=3',
