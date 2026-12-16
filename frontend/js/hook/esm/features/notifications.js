@@ -1,4 +1,6 @@
-// Bacaan disimpan per notifikasi pada pelayar ini, bukan ketika loceng dibuka.
+import { initPromotions } from './promotions.js?v=1';
+
+// Bacaan disimpan per pengumuman pada pelayar ini, bukan ketika loceng dibuka.
 const READ_KEY = 'sgm_read_notifications';
 let initialized = false;
 const timestampMs = value => value?.toMillis?.() || 0;
@@ -41,6 +43,26 @@ function showNotificationsTab(tabId) {
   document.querySelectorAll('.mobile-bottom-nav a[data-nav]').forEach(link => {
     link.classList.toggle('active', link.dataset.nav === tabId);
   });
+}
+
+function navigateStoreLink(event, href) {
+  if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  const url = new URL(href);
+  const tabId = url.hash.slice(1);
+  const indexUrl = new URL('index.html', document.baseURI);
+  if (url.origin !== location.origin || ![location.pathname, indexUrl.pathname].includes(url.pathname)
+    || !['phones-tab', 'services-tab'].includes(tabId)) return;
+  event.preventDefault();
+  const current = new URL(location.href);
+  current.searchParams.delete('id');
+  for (const key of ['notificationType', 'notificationTarget']) {
+    current.searchParams.delete(key);
+    if (url.searchParams.has(key)) current.searchParams.set(key, url.searchParams.get(key));
+  }
+  current.hash = url.hash;
+  window.history.replaceState(null, '', current);
+  showNotificationsTab(tabId);
+  window.dispatchEvent(new Event('store-notification-target'));
 }
 
 export async function initNotifications() {
@@ -143,10 +165,12 @@ async function initializeNotifications() {
       : [item[key + 'Ms'], item[key], item[key + 'En']];
     return values.find(value => typeof value === 'string' && value.trim()) || '';
   };
-  const visibleItems = () => notifications.filter(item => item.isActive === true
+  const promotions = initPromotions({ text, imageUrl: safeImageUrl, linkFor: notificationLink, navigate: navigateStoreLink });
+  const activeItems = () => notifications.filter(item => item.isActive === true
     && timestampMs(item.createdAt) > 0
     && (permanent(item) || timestampMs(item.expiresAt) > Date.now()))
     .sort((a, b) => timestampMs(b.createdAt) - timestampMs(a.createdAt));
+  const visibleItems = () => activeItems().filter(item => item.type === 'announcement');
   function markRead(items) {
     loadRead();
     items.forEach(item => read.add(readId(item)));
@@ -171,7 +195,7 @@ async function initializeNotifications() {
     window.scrollTo({ top: listScrollY, behavior: 'instant' });
   }
   function notificationLink(item) {
-    return safeLink(item.link || (item.type === 'stock' ? '/phones' : item.type === 'service' ? '/servis' : ''));
+    return safeLink(item.link) || safeLink(item.type === 'stock' ? '/phones' : item.type === 'service' ? '/servis' : '');
   }
   function openNotification(item) {
     if (!panel) return;
@@ -186,42 +210,6 @@ async function initializeNotifications() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
     back.focus({ preventScroll: true });
   }
-  function syncCardNotices() {
-    const targets = new Map();
-    for (const item of visibleItems()) {
-      if (!['service', 'stock'].includes(item.type)) continue;
-      const link = notificationLink(item);
-      const id = link && new URL(link).searchParams.get('notificationTarget');
-      if (!id) continue;
-      const key = `${item.type}:${id}`;
-      if (!targets.has(key)) targets.set(key, []);
-      targets.get(key).push(item);
-    }
-    document.querySelectorAll('.service-card[data-service-id], [data-notification-phone-id]').forEach(card => {
-      const key = card.hasAttribute('data-service-id') ? `service:${card.dataset.serviceId}` : `stock:${card.dataset.notificationPhoneId}`;
-      const items = targets.get(key) || [];
-      card.querySelectorAll('.store-card-notice').forEach(button => {
-        if (!items.some(item => item.id === button.dataset.noticeId)) button.remove();
-      });
-      for (const item of items) {
-        let button = [...card.querySelectorAll('.store-card-notice')].find(node => node.dataset.noticeId === item.id);
-        if (!button) {
-          button = document.createElement('button');
-          button.type = 'button';
-          button.className = 'store-card-notice';
-          button.dataset.noticeId = item.id;
-          button.addEventListener('click', event => {
-            event.stopPropagation();
-            const current = visibleItems().find(value => value.id === item.id);
-            if (current) openNotification(current);
-          });
-          card.append(button);
-        }
-        button.textContent = `${en() ? 'Read admin message' : 'Baca mesej admin'}: ${text(item, 'title')}`;
-      }
-    });
-  }
-  window.addEventListener('store-notification-cards-rendered', syncCardNotices);
   markAll?.addEventListener('click', () => { markRead(visibleItems()); listTitle.focus(); });
 
   function scheduleExpiry(visible) {
@@ -231,22 +219,23 @@ async function initializeNotifications() {
   }
 
   function render() {
-    const visible = visibleItems();
-    syncCardNotices();
-    scheduleExpiry(visible);
+    const active = activeItems();
+    const visible = active.filter(item => item.type === 'announcement');
+    promotions.render(active.filter(item => ['service', 'stock'].includes(item.type)));
+    scheduleExpiry(active);
     const unread = visible.some(item => !read.has(readId(item)));
     if (dot) dot.hidden = !unread;
-    bell?.setAttribute('aria-label', en() ? (unread ? 'Notifications: unread updates' : 'Notifications')
-      : (unread ? 'Notifikasi: belum dibaca' : 'Notifikasi'));
+    bell?.setAttribute('aria-label', en() ? (unread ? 'Announcements: unread updates' : 'Announcements')
+      : (unread ? 'Pengumuman: belum dibaca' : 'Pengumuman'));
     if (!panel) return;
     list.hidden = !visible.length;
-    listTitle.textContent = en() ? 'Store notifications' : 'Notifikasi Kedai';
-    document.getElementById('notification-detail-back-text').textContent = en() ? 'Back to notifications' : 'Kembali ke senarai notifikasi';
+    listTitle.textContent = en() ? 'Announcements' : 'Pengumuman';
+    document.getElementById('notification-detail-back-text').textContent = en() ? 'Back to announcements' : 'Kembali ke pengumuman';
     markAll.textContent = en() ? 'Mark all as read' : 'Tandakan semua telah dibaca';
     markAll.hidden = !unread;
     status.textContent = failed ? (en() ? 'Unable to load. Reload to retry.' : 'Gagal memuatkan. Muat semula untuk cuba lagi.')
       : loading ? (en() ? 'Loading…' : 'Memuatkan…')
-        : !visible.length ? (en() ? 'No current notifications.' : 'Tiada notifikasi terkini.') : '';
+        : !visible.length ? (en() ? 'No current announcements.' : 'Tiada pengumuman terkini.') : '';
     status.hidden = !status.textContent;
     const selected = visible.find(item => item.id === selectedId);
     if (!selected) selectedId = null;
@@ -331,25 +320,7 @@ async function initializeNotifications() {
     }
   }
   back?.addEventListener('click', returnToList);
-  detailLink?.addEventListener('click', event => {
-    if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-    const url = new URL(detailLink.href);
-    const tabId = url.hash.slice(1);
-    const indexUrl = new URL('index.html', document.baseURI);
-    if (url.origin !== location.origin || ![location.pathname, indexUrl.pathname].includes(url.pathname)
-      || !['phones-tab', 'services-tab'].includes(tabId)) return;
-    event.preventDefault();
-    const current = new URL(location.href);
-    current.searchParams.delete('id');
-    for (const key of ['notificationType', 'notificationTarget']) {
-      current.searchParams.delete(key);
-      if (url.searchParams.has(key)) current.searchParams.set(key, url.searchParams.get(key));
-    }
-    current.hash = url.hash;
-    window.history.replaceState(null, '', current);
-    showNotificationsTab(tabId);
-    window.dispatchEvent(new Event('store-notification-target'));
-  });
+  detailLink?.addEventListener('click', event => navigateStoreLink(event, detailLink.href));
   const tabObserver = new MutationObserver(() => {
     if (!panel.classList.contains('active')) {
       selectedId = null;
@@ -380,7 +351,6 @@ async function initializeNotifications() {
   window.addEventListener('pagehide', event => {
     if (event.persisted) return;
     unsubscribe?.(); clearTimeout(expiryTimer); clearInterval(timer); observer.disconnect(); tabObserver.disconnect();
-    window.removeEventListener('store-notification-cards-rendered', syncCardNotices);
   });
   try {
     const { collection, query, where, onSnapshot } = await window.ensureFirestoreFns();
@@ -388,11 +358,19 @@ async function initializeNotifications() {
       notifications = snapshot.docs.map(doc => ({ ...doc.data(), id: doc.id }));
       loading = false; failed = false;
       if (requestedId) {
-        const item = visibleItems().find(value => value.id === requestedId);
+        const item = activeItems().find(value => value.id === requestedId);
         requestedId = null;
-        if (item) { openNotification(item); return; }
+        if (item?.type === 'announcement') { openNotification(item); return; }
         const url = new URL(location.href);
         url.searchParams.delete('id');
+        if (item && ['service', 'stock'].includes(item.type)) {
+          url.hash = 'home-tab';
+          window.history.replaceState(null, '', url);
+          render();
+          showNotificationsTab('home-tab');
+          promotions.focusItem(item.id);
+          return;
+        }
         window.history.replaceState(null, '', url);
       }
       render();
