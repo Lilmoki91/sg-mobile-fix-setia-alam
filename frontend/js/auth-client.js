@@ -4,6 +4,28 @@
   const adminPage = !!document.getElementById('admin-dashboard');
   let current = null, sdk, auth, googleAuth, widget, siteKey, timer, deleting = false, loginFlow = false;
   let generation = 0;
+  const logoutKey = 'sgm-logout-pending-' + (adminPage ? 'admin' : 'pelanggan');
+  let logoutPending = false, logoutPromise = null;
+  try { logoutPending = localStorage.getItem(logoutKey) === '1'; } catch (_) {}
+  function setLogoutPending(value) {
+    logoutPending = value;
+    try { if (value) localStorage.setItem(logoutKey, '1'); else localStorage.removeItem(logoutKey); } catch (_) {}
+  }
+  function logoutUI(busy, failed = false) {
+    const target = adminPage ? document.getElementById('login-error') : el('message');
+    let button = document.getElementById('auth-logout-retry');
+    if (!button && target) {
+      button = document.createElement('button');
+      button.id = 'auth-logout-retry'; button.type = 'button';
+      button.className = 'auth-button';
+      button.textContent = 'Cuba logout semula';
+      button.addEventListener('click', () => logout().catch(() => {}));
+      target.after(button);
+    }
+    if (button) { button.hidden = !failed; button.disabled = busy; }
+    if (el('google')) el('google').disabled = logoutPending;
+    if (el('retry')) el('retry').hidden = true;
+  }
   const channel = 'BroadcastChannel' in window ? new BroadcastChannel('sgm-auth-events') : null;
   const overlay = document.getElementById('auth-overlay');
   const el = id => document.getElementById('auth-' + id);
@@ -21,10 +43,10 @@
     })]).finally(() => clearTimeout(timeout));
   }
   const NETWORK_MESSAGE = 'Sambungan lambat atau terputus. Sesi anda masih disimpan. Sila cuba semula.';
-  async function api(path, data) {
+  async function api(path, data, timeout = data === undefined ? 15000 : 30000) {
     let response;
     try {
-      response = await fetch('/api/auth/' + path, { credentials: 'same-origin', cache: 'no-store', signal: AbortSignal.timeout(data === undefined ? 15000 : 30000), ...(data !== undefined ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) } : {}) });
+      response = await fetch('/api/auth/' + path, { credentials: 'same-origin', cache: 'no-store', signal: AbortSignal.timeout(timeout), ...(data !== undefined ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) } : {}) });
     } catch (_) { const e = new Error(NETWORK_MESSAGE); e.status = 0; throw e; }
     let result;
     try { result = await response.json(); } catch { throw new Error('Pages Functions belum tersedia. Sistem ini memerlukan deployment Cloudflare dan konfigurasi Firebase/Turnstile.'); }
@@ -69,7 +91,7 @@
     notify();
   }
   async function accept(data, version = ++generation) {
-    if (version !== generation) return;
+    if (version !== generation || logoutPending) return;
     await withTimeout(sdk.signInWithCustomToken(auth, data.customToken), 20000, NETWORK_MESSAGE);
     if (version !== generation) return;
     // Do not retain the custom token returned by the backend.
@@ -88,6 +110,7 @@
   let restoring = null, retryTimer = null, retries = 0;
   const retryButton = () => el('retry');
   function restore() {
+    if (logoutPending) return logout().catch(() => null);
     if (restoring) return restoring;
     const version = generation;
     clearTimeout(retryTimer);
@@ -121,20 +144,55 @@
   }
   async function clearBrowser() {
     window.closeMenu?.();
-    try { localStorage.clear(); sessionStorage.clear(); } catch (_) {}
+    try {
+      // Preserve only non-secret logout intent, including the other role's pending logout.
+      const pending = ['sgm-logout-pending-admin', 'sgm-logout-pending-pelanggan']
+        .filter(key => localStorage.getItem(key) === '1');
+      localStorage.clear();
+      pending.forEach(key => localStorage.setItem(key, '1'));
+      sessionStorage.clear();
+    } catch (_) {}
     if ('caches' in window) { try { await Promise.all((await caches.keys()).map(k => caches.delete(k))); } catch (_) {} }
     // HTTP cache is cleared by Clear-Site-Data where supported; it cannot be cleared by JS everywhere.
-    await Promise.allSettled([sdk.signOut(auth), sdk.signOut(googleAuth)]);
+    if (sdk) await Promise.allSettled([auth, googleAuth].filter(Boolean).map(instance =>
+      withTimeout(sdk.signOut(instance), 5000, NETWORK_MESSAGE)));
   }
-  async function logout(broadcast = true) {
-    lock();
-    let error;
-    try { await api(adminPage ? 'admin-logout' : 'logout', {}); } catch (e) { error = e; }
-    await clearBrowser();
-    if (broadcast) { channel?.postMessage({ type: 'logout', role: adminPage ? 'admin' : 'pelanggan' }); try { localStorage.setItem('sgm-logout-event', JSON.stringify({ role: adminPage ? 'admin' : 'pelanggan', nonce: crypto.randomUUID() })); } catch (_) {} }
-    if (error) { message('Logout backend gagal. Cuba lagi untuk membatalkan cookie: ' + error.message); throw error; }
-    // Reload drops the Firebase SDK's in-memory Firestore cache as well.
-    location.reload();
+  function logout(broadcast = true) {
+    if (logoutPromise) return logoutPromise;
+    setLogoutPending(true);
+    clearTimeout(retryTimer);
+    lock(); logoutUI(true);
+    message('Sedang logout. Sila tunggu…');
+    logoutPromise = (async () => {
+      // Local cleanup must not delay the server request or depend on SDK initialization.
+      const cleanup = clearBrowser();
+      let error;
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+          // Revoking sessions involves multiple sequential database requests.
+          await api(adminPage ? 'admin-logout' : 'logout', {}, 90000);
+          error = null; break;
+        } catch (e) {
+          error = e;
+          if (e.status !== 0 && !(e.status >= 500)) break;
+          if (attempt === 0) {
+            message('Sambungan terganggu. Mencuba logout semula…');
+            await new Promise(resolve => setTimeout(resolve, 2000));
+          }
+        }
+      }
+      await cleanup;
+      if (error) {
+        logoutUI(false, true);
+        message('Logout belum disahkan oleh server. Akses laman dikunci. Semak internet dan tekan “Cuba logout semula”.');
+        throw error;
+      }
+      setLogoutPending(false);
+      if (broadcast) { channel?.postMessage({ type: 'logout', role: adminPage ? 'admin' : 'pelanggan' }); try { localStorage.setItem('sgm-logout-event', JSON.stringify({ role: adminPage ? 'admin' : 'pelanggan', nonce: crypto.randomUUID() })); } catch (_) {} }
+      // Reload only after the server confirms revocation and cookie removal.
+      location.reload();
+    })().finally(() => { logoutPromise = null; });
+    return logoutPromise;
   }
   async function loadTurnstile() {
     if (!siteKey) siteKey = (await api('config')).siteKey;
@@ -149,7 +207,9 @@
     }
   }
   async function googleLogin() {
-    await ready; await initialize();
+    await ready;
+    if (logoutPending) throw new Error('Selesaikan logout dahulu. Tekan “Cuba logout semula”.');
+    await initialize();
     const provider = new sdk.GoogleAuthProvider(); provider.setCustomParameters({ prompt: 'select_account' });
     return (await sdk.signInWithPopup(googleAuth, provider)).user;
   }
@@ -188,6 +248,7 @@
     async require() { await ready; if (!current || !auth.currentUser) throw new Error('Login dan CAPTCHA diperlukan.'); return current; },
     async adminLogin(password) {
       await ready;
+      if (logoutPending) throw new Error('Selesaikan logout dahulu. Tekan “Cuba logout semula”.');
       if (restoring) await restoring;
       loginFlow = true;
       try {
@@ -237,8 +298,18 @@
     sdk.signOut(googleAuth).catch(() => {});
   });
   function remoteLogout(data) {
-    if (data?.type === 'logout' && data.role === (adminPage ? 'admin' : 'pelanggan')) { lock(); initialize().then(clearBrowser).catch(() => {}).finally(() => location.reload()); }
+    if (data?.type === 'logout' && data.role === (adminPage ? 'admin' : 'pelanggan')) {
+      setLogoutPending(false);
+      lock(); clearBrowser().finally(() => location.reload());
+    }
   }
+  window.addEventListener('storage', event => {
+    if (event.key === logoutKey && event.newValue === '1') {
+      logoutPending = true; clearTimeout(retryTimer); lock(); logoutUI(false, true);
+      if (sdk && auth) sdk.signOut(auth).catch(() => {});
+      message('Logout sedang diproses. Akses laman dikunci sehingga server mengesahkannya.');
+    }
+  });
   if (channel) channel.onmessage = event => remoteLogout(event.data);
   window.addEventListener('storage', event => { if (event.key === 'sgm-logout-event' && event.newValue) { try { remoteLogout({ type: 'logout', ...JSON.parse(event.newValue) }); } catch (_) {} } });
   setInterval(() => { if (current && !document.hidden && !deleting && !loginFlow) restore(); }, 60000);
