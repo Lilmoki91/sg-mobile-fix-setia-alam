@@ -21,6 +21,8 @@ async function adminAttempts(request, env) {
 export async function onRequest({ request, env }) {
   const route = new URL(request.url).pathname.replace(/^\/api\/auth\/?/, '').replace(/\/$/, '');
   const role = route.startsWith('admin') ? 'admin' : 'pelanggan';
+  const requestId = crypto.randomUUID();
+  let stage = 'request';
   try {
     if (request.method !== 'GET') origin(request);
     if (route === 'config' && request.method === 'GET') {
@@ -36,7 +38,9 @@ export async function onRequest({ request, env }) {
       return json(await responseSession(env, s, profile));
     }
     if (['logout', 'admin-logout'].includes(route) && request.method === 'POST') {
+      stage = 'logout-session';
       const s = await session(request, env, role);
+      stage = 'logout-revoke';
       if (s) await revoke(env, s.uid, role);
       return json({ success: true }, 200, { 'Set-Cookie': cookie(role), 'Clear-Site-Data': '"cache"' });
     }
@@ -94,7 +98,9 @@ export async function onRequest({ request, env }) {
     }
     return json({ error: 'Endpoint atau kaedah tidak dibenarkan.' }, 404);
   } catch (e) {
-    if (!e.status) console.error('Authentication backend:', e.message);
-    return json({ error: e.status ? e.message : 'Ralat backend. Semak log Cloudflare.' }, e.status || 500);
+    console.error('Authentication backend:', JSON.stringify({ requestId, route, stage, status: e.status || 500, message: e.message }));
+    return json({ error: e.status ? e.message : 'Ralat backend. Semak log Cloudflare.', requestId }, e.status || 500);
   }
 }
+
+      
