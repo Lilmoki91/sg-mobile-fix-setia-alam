@@ -44,14 +44,27 @@
   }
   const NETWORK_MESSAGE = 'Sambungan lambat atau terputus. Sesi anda masih disimpan. Sila cuba semula.';
   async function api(path, data, timeout = data === undefined ? 15000 : 30000) {
-    let response;
+    const controller = new AbortController();
+    const deadline = setTimeout(() => controller.abort(), timeout);
     try {
-      response = await fetch('/api/auth/' + path, { credentials: 'same-origin', cache: 'no-store', signal: AbortSignal.timeout(timeout), ...(data !== undefined ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) } : {}) });
-    } catch (_) { const e = new Error(NETWORK_MESSAGE); e.status = 0; throw e; }
-    let result;
-    try { result = await response.json(); } catch { throw new Error('Pages Functions belum tersedia. Sistem ini memerlukan deployment Cloudflare dan konfigurasi Firebase/Turnstile.'); }
-    if (!response.ok) { const e = new Error(result.error || 'Sesi tamat. Sila login semula.'); e.status = response.status; throw e; }
-    return result;
+      let response, raw;
+      try {
+        response = await fetch('/api/auth/' + path, { credentials: 'same-origin', cache: 'no-store', signal: controller.signal, ...(data !== undefined ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) } : {}) });
+        raw = await response.text();
+      } catch (_) { const e = new Error(NETWORK_MESSAGE); e.status = 0; throw e; }
+      let result;
+      try { result = JSON.parse(raw); } catch (_) {}
+      if (!response.ok || !result || typeof result !== 'object') {
+        const text = typeof result?.error === 'string' ? result.error
+          : 'Respons API tidak sah. Semak deployment Pages Functions atau sekatan Cloudflare.';
+        const reference = typeof result?.requestId === 'string' ? ` Rujukan: ${result.requestId}.` : '';
+        const e = new Error(`${text} (HTTP ${response.status}).${reference}`);
+        // Preserve 5xx status even when Cloudflare returns an HTML error page.
+        e.status = response.ok ? 502 : response.status;
+        throw e;
+      }
+      return result;
+    } finally { clearTimeout(deadline); }
   }
   let initPromise = null;
   // Retryable: a failed init (e.g. offline at app resume) is not cached.
@@ -143,7 +156,7 @@
     return restoring;
   }
   async function clearBrowser() {
-    window.closeMenu?.();
+    try { window.closeMenu?.(); } catch (_) {}
     try {
       // Preserve only non-secret logout intent, including the other role's pending logout.
       const pending = ['sgm-logout-pending-admin', 'sgm-logout-pending-pelanggan']
@@ -152,10 +165,15 @@
       pending.forEach(key => localStorage.setItem(key, '1'));
       sessionStorage.clear();
     } catch (_) {}
-    if ('caches' in window) { try { await Promise.all((await caches.keys()).map(k => caches.delete(k))); } catch (_) {} }
-    // HTTP cache is cleared by Clear-Site-Data where supported; it cannot be cleared by JS everywhere.
-    if (sdk) await Promise.allSettled([auth, googleAuth].filter(Boolean).map(instance =>
-      withTimeout(sdk.signOut(instance), 5000, NETWORK_MESSAGE)));
+    const tasks = [];
+    if ('caches' in window) tasks.push(withTimeout((async () => {
+      await Promise.all((await caches.keys()).map(k => caches.delete(k)));
+    })(), 5000, NETWORK_MESSAGE));
+    // Cache cleanup must not block Firebase sign-out or the logout result indefinitely.
+    if (sdk) tasks.push(...[auth, googleAuth].filter(Boolean).map(instance =>
+      withTimeout(Promise.resolve().then(() => sdk.signOut(instance)), 5000, NETWORK_MESSAGE)));
+    await Promise.allSettled(tasks);
+    // HTTP cache is cleared by Clear-Site-Data where supported.
   }
   function logout(broadcast = true) {
     if (logoutPromise) return logoutPromise;
@@ -165,12 +183,15 @@
     message('Sedang logout. Sila tunggu…');
     logoutPromise = (async () => {
       // Local cleanup must not delay the server request or depend on SDK initialization.
-      const cleanup = clearBrowser();
+      const cleanup = clearBrowser().catch(error => console.warn('Local logout cleanup:', error.message));
       let error;
       for (let attempt = 0; attempt < 2; attempt++) {
         try {
           // Revoking sessions involves multiple sequential database requests.
-          await api(adminPage ? 'admin-logout' : 'logout', {}, 90000);
+          const result = await api(adminPage ? 'admin-logout' : 'logout', {}, 90000);
+          if (result.success !== true) {
+            const e = new Error('Server tidak mengesahkan logout.'); e.status = 502; throw e;
+          }
           error = null; break;
         } catch (e) {
           error = e;
@@ -184,7 +205,7 @@
       await cleanup;
       if (error) {
         logoutUI(false, true);
-        message('Logout belum disahkan oleh server. Akses laman dikunci. Semak internet dan tekan “Cuba logout semula”.');
+        message('Logout belum disahkan oleh server. Akses laman dikunci. ' + error.message + ' Tekan “Cuba logout semula”.');
         throw error;
       }
       setLogoutPending(false);
