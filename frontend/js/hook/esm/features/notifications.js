@@ -1,7 +1,6 @@
 import { initPromotions } from './promotions.js?v=1';
 
-// Bacaan disimpan per pengumuman pada pelayar ini, bukan ketika loceng dibuka.
-const READ_KEY = 'sgm_read_notifications';
+// Status bacaan disimpan per akaun di Firestore, bukan dalam storan sesi pelayar.
 let initialized = false;
 const timestampMs = value => value?.toMillis?.() || 0;
 const permanent = item => item.lifetime === 'permanent' && item.expiresAt == null;
@@ -147,14 +146,39 @@ async function initializeNotifications() {
   const markAll = document.getElementById('notifications-mark-all');
   if (initialized || (!panel && !bell)) return;
   initialized = true;
-  let read = new Set();
-  function loadRead() {
+  let read = new Set(), readUid = null, readVersion = 0, readReady = false;
+  let readUnsubscribe, readError = '', savingReads = 0;
+  async function syncReads() {
+    const uid = window.sgmAuth?.current?.uid || null;
+    if (uid === readUid && (readUnsubscribe || !uid)) return;
+    const version = ++readVersion;
+    readUnsubscribe?.(); readUnsubscribe = null;
+    readUid = uid; read = new Set(); readReady = false; readError = ''; savingReads = 0;
+    render();
+    if (!uid) return;
     try {
-      const value = JSON.parse(localStorage.getItem(READ_KEY) || '[]');
-      if (Array.isArray(value)) read = new Set(value.filter(x => typeof x === 'string'));
-    } catch (_) {}
+      const { collection, query, where, onSnapshot } = await window.ensureFirestoreFns();
+      if (version !== readVersion) return;
+      readUnsubscribe = onSnapshot(query(collection(window.db, 'notification_reads'), where('ownerUid', '==', uid)), snapshot => {
+        if (version !== readVersion || snapshot.metadata.hasPendingWrites) return;
+        read = new Set(snapshot.docs.map(record => {
+          const data = record.data();
+          return `${data.notificationId}:${data.createdAtMs}`;
+        }));
+        readReady = true; readError = ''; render();
+      }, error => {
+        if (version !== readVersion) return;
+        console.error('Gagal membaca status pengumuman:', error);
+        readUnsubscribe?.(); readUnsubscribe = null;
+        readReady = false;
+        readError = 'load'; render();
+      });
+    } catch (error) {
+      if (version !== readVersion) return;
+      console.error('Gagal menyambung status pengumuman:', error);
+      readError = 'load'; render();
+    }
   }
-  loadRead();
   let notifications = [], loading = true, failed = false, expiryTimer, unsubscribe;
   let selectedId = null, returnItemId = null;
   let requestedId = panel ? new URL(location.href).searchParams.get('id') : null;
@@ -171,14 +195,29 @@ async function initializeNotifications() {
     && (permanent(item) || timestampMs(item.expiresAt) > Date.now()))
     .sort((a, b) => timestampMs(b.createdAt) - timestampMs(a.createdAt));
   const visibleItems = () => activeItems().filter(item => item.type === 'announcement');
-  function markRead(items) {
-    loadRead();
-    items.forEach(item => read.add(readId(item)));
+  async function markRead(items) {
+    const uid = readUid, version = readVersion;
+    if (!uid || window.sgmAuth?.current?.uid !== uid) return;
+    const unreadItems = items.filter(item => !read.has(readId(item)));
+    if (!unreadItems.length) { render(); return; }
+    savingReads++; readError = ''; render();
     try {
-      localStorage.setItem(READ_KEY, JSON.stringify([...read]));
-      localStorage.setItem('sgm_last_notif_seen', String(Date.now()));
-    } catch (_) {}
-    render();
+      const { doc, setDoc, serverTimestamp } = await window.ensureFirestoreFns();
+      if (version !== readVersion || window.sgmAuth?.current?.uid !== uid) return;
+      await Promise.all(unreadItems.map(item => setDoc(doc(window.db, 'notification_reads',
+        `${encodeURIComponent(uid)}:${encodeURIComponent(item.id)}`), {
+        ownerUid: uid, notificationId: item.id,
+        createdAtMs: timestampMs(item.createdAt), readAt: serverTimestamp()
+      })));
+      if (version !== readVersion) return;
+      unreadItems.forEach(item => read.add(readId(item)));
+    } catch (error) {
+      if (version !== readVersion) return;
+      console.error('Gagal menyimpan status pengumuman:', error);
+      readError = 'save';
+    } finally {
+      if (version === readVersion) { savingReads--; render(); }
+    }
   }
   function syncDetailLayout() {
     document.body.classList.toggle('notification-detail-open', !!panel && panel.classList.contains('active') && !detail.hidden);
@@ -223,7 +262,7 @@ async function initializeNotifications() {
     const visible = active.filter(item => item.type === 'announcement');
     promotions.render(active.filter(item => ['service', 'stock'].includes(item.type)));
     scheduleExpiry(active);
-    const unread = visible.some(item => !read.has(readId(item)));
+    const unread = readReady && visible.some(item => !read.has(readId(item)));
     if (dot) dot.hidden = !unread;
     bell?.setAttribute('aria-label', en() ? (unread ? 'Announcements: unread updates' : 'Announcements')
       : (unread ? 'Pengumuman: belum dibaca' : 'Pengumuman'));
@@ -233,7 +272,13 @@ async function initializeNotifications() {
     document.getElementById('notification-detail-back-text').textContent = en() ? 'Back to announcements' : 'Kembali ke pengumuman';
     markAll.textContent = en() ? 'Mark all as read' : 'Tandakan semua telah dibaca';
     markAll.hidden = !unread;
-    status.textContent = failed ? (en() ? 'Unable to load. Reload to retry.' : 'Gagal memuatkan. Muat semula untuk cuba lagi.')
+    markAll.disabled = savingReads > 0;
+    status.textContent = readError ? (en()
+      ? 'Read status could not be loaded or saved. Check your connection and reopen the announcement to retry.'
+      : 'Status bacaan gagal dimuatkan atau disimpan. Semak sambungan dan buka semula pengumuman untuk cuba lagi.')
+      : savingReads ? (en() ? 'Saving read status…' : 'Menyimpan status bacaan…')
+      : readUid && !readReady ? (en() ? 'Loading read status…' : 'Memuatkan status bacaan…')
+      : failed ? (en() ? 'Unable to load. Reload to retry.' : 'Gagal memuatkan. Muat semula untuk cuba lagi.')
       : loading ? (en() ? 'Loading…' : 'Memuatkan…')
         : !visible.length ? (en() ? 'No current announcements.' : 'Tiada pengumuman terkini.') : '';
     status.hidden = !status.textContent;
@@ -275,7 +320,8 @@ async function initializeNotifications() {
       const row = document.createElement('li');
       const content = document.createElement('button');
       const isRead = read.has(readId(item));
-      content.className = `store-notification-row${isRead ? '' : ' is-unread'}`;
+      const isUnread = readReady && !isRead;
+      content.className = `store-notification-row${isUnread ? ' is-unread' : ''}`;
       content.dataset.notificationId = item.id;
       content.type = 'button';
       const icon = document.createElement('span');
@@ -294,7 +340,8 @@ async function initializeNotifications() {
       message.className = 'store-notification-preview';
       const preview = text(item, 'message').replace(/\s+/g, ' ').trim();
       message.textContent = preview.length > 100 ? `${preview.slice(0, 100)}…` : preview;
-      const readLabel = isRead ? (en() ? 'Read' : 'Telah dibaca') : (en() ? 'Unread' : 'Belum dibaca');
+      const readLabel = !readReady ? (en() ? 'Read status unavailable' : 'Status bacaan belum tersedia')
+        : isRead ? (en() ? 'Read' : 'Telah dibaca') : (en() ? 'Unread' : 'Belum dibaca');
       content.setAttribute('aria-label', `${text(item, 'title')} — ${readLabel} — ${timeAgo(timestampMs(item.createdAt))} — ${en() ? 'Open notification' : 'Buka notifikasi'}`);
       const time = document.createElement('time');
       time.className = 'store-notification-time';
@@ -303,7 +350,7 @@ async function initializeNotifications() {
       const meta = document.createElement('span');
       meta.className = 'store-notification-meta';
       meta.append(time);
-      if (!isRead) {
+      if (isUnread) {
         const unreadDot = document.createElement('span');
         unreadDot.className = 'store-notification-unread-dot';
         unreadDot.setAttribute('aria-hidden', 'true');
@@ -340,17 +387,18 @@ async function initializeNotifications() {
       returnToList();
     }
   });
-  window.addEventListener('pageshow', () => { loadRead(); render(); });
-  window.addEventListener('storage', event => {
-    if (event.key === READ_KEY || event.key === null) { read = new Set(); loadRead(); render(); }
-  });
+  document.addEventListener('sgm-auth-changed', () => { syncReads(); });
+  window.addEventListener('pageshow', () => { syncReads(); render(); });
+  window.addEventListener('online', () => { syncReads(); });
   const observer = new MutationObserver(render);
   observer.observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
   render();
+  syncReads();
+  window.sgmAuth?.ready?.then(() => syncReads());
   const timer = setInterval(render, 60000);
   window.addEventListener('pagehide', event => {
     if (event.persisted) return;
-    unsubscribe?.(); clearTimeout(expiryTimer); clearInterval(timer); observer.disconnect(); tabObserver.disconnect();
+    unsubscribe?.(); readUnsubscribe?.(); clearTimeout(expiryTimer); clearInterval(timer); observer.disconnect(); tabObserver.disconnect();
   });
   try {
     const { collection, query, where, onSnapshot } = await window.ensureFirestoreFns();
