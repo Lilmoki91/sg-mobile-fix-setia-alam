@@ -23,12 +23,23 @@ export const str = value => ({ stringValue: value });
 export const stamp = ms => ({ timestampValue: new Date(ms).toISOString() });
 export function docName(env, path) { return `projects/${env.FIREBASE_PROJECT_ID}/databases/(default)/documents/${path}`; }
 export async function rest(env, path, method = 'GET', data) {
-  const r = await fetch(`https://firestore.googleapis.com/v1/${docName(env, '').replace(/\/$/, '')}${path.startsWith(':') ? '' : '/'}${path}`, {
-    method, headers: { Authorization: 'Bearer ' + await serviceToken(env), 'Content-Type': 'application/json' }, ...(data ? { body: JSON.stringify(data) } : {}), signal: AbortSignal.timeout(20000)
-  });
-  if (r.status === 404 && ['GET', 'DELETE'].includes(method)) return null;
-  const result = await r.json();
-  if (!r.ok) { if ([409, 412].includes(r.status)) fail('Rekod sudah berubah. Cuba lagi.', 409); console.error('Auth Firestore:', r.status, result.error?.status); fail('Operasi database gagal.', 502); }
+  const accessToken = await serviceToken(env);
+  let r, result;
+  try {
+    r = await fetch(`https://firestore.googleapis.com/v1/${docName(env, '').replace(/\/$/, '')}${path.startsWith(':') ? '' : '/'}${path}`, {
+      method, headers: { Authorization: 'Bearer ' + accessToken, 'Content-Type': 'application/json' }, ...(data ? { body: JSON.stringify(data) } : {}), signal: AbortSignal.timeout(20000)
+    });
+    if (r.status === 404 && ['GET', 'DELETE'].includes(method)) return null;
+    result = await r.json();
+  } catch (error) {
+    console.error('Auth Firestore transport:', method, path.startsWith(':') ? path : path.split('/')[0], error.name);
+    fail('Sambungan backend ke Firestore gagal atau tamat masa. Cuba lagi.', 504);
+  }
+  if (!r.ok) {
+    if ([409, 412].includes(r.status)) fail('Rekod sudah berubah. Cuba lagi.', 409);
+    console.error('Auth Firestore:', r.status, result.error?.status, result.error?.message);
+    fail('Operasi database gagal. Semak log Cloudflare untuk ralat Firestore.', 502);
+  }
   return result;
 }
 export function fields(doc) {
@@ -39,7 +50,13 @@ export async function queryOwned(env, collection, field, uid) {
   return result.filter(x => x.document).map(x => x.document);
 }
 export async function commit(env, writes) { return rest(env, ':commit', 'POST', { writes }); }
-export function cookie(role, raw = '', age = 0) { return `${cookieNames[role]}=${raw}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${age}`; }
+export function cookie(role, raw = '', age = 0) {
+  const seconds = Math.max(0, Math.floor(age));
+  // Max-Age + Expires memastikan kuki kekal apabila PWA/browser ditutup. Ia tidak
+  // memanjangkan sesi: rekod authSessions masih tamat tepat 24 jam selepas login.
+  const expires = new Date(seconds > 0 ? Date.now() + seconds * 1000 : 0).toUTCString();
+  return `${cookieNames[role]}=${raw}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${seconds}; Expires=${expires}`;
+}
 export async function session(request, env, role = 'pelanggan') {
   const raw = (request.headers.get('Cookie') || '').split(';').map(x => x.trim()).find(x => x.startsWith(cookieNames[role] + '='))?.split('=')[1];
   if (!/^[a-f0-9]{64}$/.test(raw || '')) return null;
