@@ -3,11 +3,12 @@
   'use strict';
   const adminPage = !!document.getElementById('admin-dashboard');
   let current = null, sdk, auth, googleAuth, widget, siteKey, timer, deleting = false, loginFlow = false;
-  let generation = 0, loginStarting = false;
+  let generation = 0, loginStarting = false, loginAvailable = false;
   function updateLoginButton() {
     const button = el('google');
     if (!button) return;
-    button.disabled = loginStarting || loginFlow || logoutPending;
+    button.hidden = !loginAvailable || deleting || logoutPending;
+    button.disabled = !loginAvailable || loginStarting || loginFlow || logoutPending;
     button.setAttribute('aria-busy', String(loginStarting || loginFlow));
   }
   const logoutKey = 'sgm-logout-pending-' + (adminPage ? 'admin' : 'pelanggan');
@@ -40,6 +41,7 @@
     if (!target) return;
     target.textContent = adminPage ? (window.AdminI18n?.t?.(value) ?? value) : value;
     if (adminPage) target.classList.toggle('hidden', !value);
+    else target.hidden = !value;
   };
   // Prevents the "checking session" screen from hanging forever on a slow/resumed mobile connection.
   function withTimeout(promise, ms, text) {
@@ -95,11 +97,12 @@
   }
   function notify() { document.dispatchEvent(new CustomEvent('sgm-auth-changed', { detail: current })); }
   function lock() {
+    loginAvailable = false;
     current = null; generation++; clearTimeout(timer);
     if (!adminPage) {
       document.documentElement.classList.add('auth-locked');
       overlay.hidden = false;
-      el('delete').hidden = true; el('cancel').hidden = true; el('google').hidden = false;
+      el('delete').hidden = true; el('cancel').hidden = true; el('google').hidden = true;
       if (el('retry')) el('retry').hidden = true;
       el('title').textContent = 'Selamat datang';
       el('intro').textContent = '';
@@ -120,6 +123,8 @@
     if (version !== generation) return;
     // Do not retain the custom token returned by the backend.
     current = { uid: data.uid, role: data.role, profile: data.profile, expiresAt: data.expiresAt };
+    loginAvailable = false;
+    updateLoginButton();
     if (!adminPage) {
       document.documentElement.classList.remove('auth-locked'); overlay.hidden = true;
       const name = document.getElementById('booking-name');
@@ -136,6 +141,11 @@
   function restore() {
     if (logoutPending) return logout().catch(() => null);
     if (restoring) return restoring;
+    if (!current) {
+      loginAvailable = false;
+      updateLoginButton();
+      message(adminPage ? 'Menyemak sesi selamat…' : '');
+    }
     const version = generation;
     clearTimeout(retryTimer);
     if (retryButton()) retryButton().hidden = true;
@@ -154,6 +164,9 @@
           const invalid = error.status === 401 || error.status === 403;
           if (!invalid && current) return current; // already signed in; a brief network drop must not log the user out
           lock();
+          // Only a confirmed invalid session should offer a new Google login.
+          loginAvailable = invalid;
+          updateLoginButton();
           // Show recovery immediately, even if Firebase cleanup is slow.
           if (auth) sdk.signOut(auth).catch(() => {});
           message(error.status === 401 ? 'Sila login untuk meneruskan.' : error.message);
@@ -327,13 +340,14 @@
     refresh: restore
   };
   el('google')?.addEventListener('click', async () => {
-    if (loginStarting || loginFlow || logoutPending) return;
+    if (!loginAvailable || current || loginStarting || loginFlow || logoutPending) return;
     loginStarting = true;
     updateLoginButton();
     message('');
     try {
       await ready;
       if (restoring) await restoring;
+      if (!loginAvailable || current || logoutPending) return;
       clearTimeout(retryTimer);
       loginFlow = true;
       updateLoginButton();
@@ -397,12 +411,12 @@
   document.addEventListener('visibilitychange', () => { if (!document.hidden && !deleting && !loginFlow) { retries = 0; ready.then(restore); } });
   // Network came back after the app was reopened offline/slow: re-check the saved session automatically.
   window.addEventListener('online', () => { if (!current && !deleting && !loginFlow) { retries = 0; restore(); } });
-  retryButton()?.addEventListener('click', () => { retries = 0; message('Menyemak sesi selamat…'); restore(); });
+  retryButton()?.addEventListener('click', () => { retries = 0; message(adminPage ? 'Menyemak sesi selamat…' : ''); restore(); });
   window.addEventListener('pageshow', event => {
     if (event.persisted) {
       const pending = restoring || ready;
       lock();
-      message('Menyemak sesi selamat…');
+      message(adminPage ? 'Menyemak sesi selamat…' : '');
       // Wait for the invalidated attempt to finish before starting a fresh one.
       pending.then(restore);
     }
