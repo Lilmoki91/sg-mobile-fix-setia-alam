@@ -1178,10 +1178,11 @@ async function initChatbot() {
   document.addEventListener("keydown", (event) => { if (event.key === "Escape" && windowElement.classList.contains("visible")) { event.preventDefault(); hideChat(); } });
   window.addEventListener('sgm-tab-changing', () => hideChat(false));
   // Delegasi juga meliputi nav yang dicipta selepas init chatbot oleh modul async.
-  // Butang hamburger hanya membuka menu; kekalkan chatbot di belakangnya.
-  document.addEventListener("click", (event) => {
-    if (!(event.target instanceof Element)) return;
-    if (event.target.closest('.mobile-bottom-nav [data-nav], #notifications-bell, #phones-menu-action, #profile-menu-action, #mobile-menu a.menu-link')) {
+     // Hamburger, bahasa dan tema bukan navigasi; kekalkan chatbot serta perbualannya.
+   document.addEventListener("click", (event) => {
+     if (!(event.target instanceof Element)) return;
+     if (event.target.closest('#theme-toggle, #language-toggle')) return;
+     if (event.target.closest('.mobile-bottom-nav [data-nav], #notifications-bell, #phones-menu-action, #profile-menu-action, #mobile-menu a.menu-link')) {
       hideChat(false);
     }
   }, true);
