@@ -251,6 +251,63 @@ body.admin-menu-open {
   padding: 0 6px 6px;
 }
 
+/* Footer kekal di luar kawasan menu yang boleh diskrol. */
+.admin-sidebar-footer {
+  flex: 0 0 auto;
+  padding-top: 14px;
+  margin-top: 12px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.admin-sidebar-footer .admin-repo-cta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 68px;
+  padding: 12px;
+  border: 1px solid #475569;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #0f172a, #334155);
+  color: #fff;
+  text-decoration: none;
+  box-shadow: 0 5px 14px rgba(15, 23, 42, .18);
+  transition: border-color .2s, box-shadow .2s;
+}
+
+.admin-repo-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, .12);
+  font-size: 26px;
+}
+
+.admin-repo-text { flex: 1; min-width: 0; }
+.admin-repo-title { display: block; font-size: 14px; font-weight: 700; }
+.admin-repo-name {
+  display: block;
+  margin-top: 3px;
+  color: #cbd5e1;
+  font-size: 10px;
+  overflow-wrap: anywhere;
+}
+.admin-repo-arrow { flex-shrink: 0; font-size: 14px; color: #93c5fd; }
+.admin-sidebar-footer .admin-repo-cta:hover {
+  border-color: #60a5fa;
+  box-shadow: 0 5px 18px rgba(37, 99, 235, .3);
+}
+.admin-sidebar-footer .admin-repo-cta:focus-visible {
+  outline: 3px solid #60a5fa;
+  outline-offset: 3px;
+}
+html[data-theme="dark"] .admin-sidebar-footer { border-color: #374151; }
+@media (prefers-reduced-motion: reduce) {
+  .admin-sidebar-footer .admin-repo-cta { transition: none; }
+}
+
 .admin-sidebar-heading {
   flex-shrink: 0;
   display: flex;
