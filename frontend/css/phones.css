@@ -20,6 +20,9 @@
 .phone-lightbox-toolbar{display:flex;justify-content:flex-end;gap:8px;padding:12px;padding-top:max(12px,env(safe-area-inset-top));flex-shrink:0}
 .phone-lightbox-toolbar button{min-width:44px;height:44px;padding:0 10px;border:1px solid #ffffff50;border-radius:10px;background:#1e293b;color:#fff;font-size:24px;cursor:pointer}
 #phone-zoom-reset{font-size:14px;min-width:70px}
+.phone-lightbox-toolbar button{transition:background-color .15s,color .15s,border-color .15s,transform .15s;-webkit-tap-highlight-color:transparent}
+.phone-lightbox-toolbar button:active:not(:disabled){background:#0284c7;color:#fff;border-color:#38bdf8;transform:scale(.92)}
+.phone-lightbox-toolbar #phone-lightbox-close:active{background:#dc2626;color:#fff;border-color:#f87171}
 .phone-lightbox-toolbar button:disabled{opacity:.4;cursor:default}
 .phone-lightbox-toolbar button:focus-visible{outline:2px solid #38bdf8;outline-offset:2px}
 .phone-lightbox-viewport{position:relative;flex:1;min-height:0;overflow:hidden;touch-action:none;overscroll-behavior:contain;cursor:zoom-in}
