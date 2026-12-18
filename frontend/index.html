@@ -74,6 +74,7 @@
   <link rel="stylesheet" href="css/styles.css?v=6">
   <link rel="stylesheet" href="css/ai-chatbot.css">
   <link rel="stylesheet" href="css/phones.css?v=2">
+  <link rel="stylesheet" href="css/gallery-lightbox.css">
   <link rel="stylesheet" href="css/auth.css">
   <link rel="stylesheet" href="css/profile.css">
   <link rel="stylesheet" href="css/booking-notifications.css">
@@ -361,23 +362,19 @@
 
 
 <!-- ==================== LIGHTBOX MODAL ==================== -->
-<div id="lightbox-modal" class="fixed inset-0 bg-black/90 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
-  <div id="lightbox-container" class="relative max-w-5xl w-full h-full flex items-center justify-center">
-    
-    <!-- Butang Skrin Penuh Pelayar -->
-    <button id="lightbox-fs" class="absolute top-4 right-16 text-white text-2xl hover:text-gray-300 transition p-2 z-10" aria-label="Skrin Penuh">
-      <i class="fas fa-expand"></i>
-    </button>
-
-    <!-- Butang Tutup (X) -->
-    <button id="lightbox-close" class="absolute top-4 right-4 text-white text-3xl font-bold hover:text-gray-300 transition p-2 z-10" aria-label="Tutup">
-      &times;
-    </button>
-
-    <!-- Imej Terpapar -->
-    <img id="lightbox-img" src="" alt="Zoomed Image" class="max-h-[90vh] max-w-full object-contain rounded-xl shadow-2xl">
+<dialog id="lightbox-modal" aria-label="Gambar kedai / Shop image">
+  <div class="shop-lightbox-toolbar">
+    <button id="lightbox-zoom-out" type="button" aria-label="Zum keluar / Zoom out">−</button>
+    <button id="lightbox-zoom-reset" type="button" aria-label="Set semula zum / Reset zoom">100%</button>
+    <button id="lightbox-zoom-in" type="button" aria-label="Zum masuk / Zoom in">+</button>
+    <button id="lightbox-fs" type="button" aria-label="Skrin penuh / Fullscreen" aria-pressed="false">⛶</button>
+    <button id="lightbox-close" type="button" aria-label="Tutup / Close" autofocus>×</button>
   </div>
-</div>
+  <div id="lightbox-container">
+    <img id="lightbox-img" alt="" draggable="false">
+  </div>
+  <p id="lightbox-hint" class="shop-lightbox-hint" role="status">Cubit atau gunakan + / − untuk zum. Seret gambar apabila dizum.</p>
+</dialog>
 
 
 <!-- 📌📌📌📌📌📌📌📌📌📌📌📌📌📌📌📌 -->
