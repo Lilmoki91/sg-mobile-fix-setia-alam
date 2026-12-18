@@ -221,10 +221,13 @@ body.admin-menu-open {
   inset: 0 auto 0 0;
   z-index: 1001;
   width: min(320px, 90vw);
+  height: 100vh;
   height: 100dvh;
-  padding: 24px 18px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  padding: max(24px, env(safe-area-inset-top)) 18px max(24px, env(safe-area-inset-bottom));
+  overflow: hidden;
   background: #fff;
   color: #1e293b;
   box-shadow: 12px 0 40px rgba(15, 23, 42, 0.2);
@@ -238,7 +241,18 @@ body.admin-menu-open {
   transform: translateX(0);
 }
 
+.admin-sidebar-content {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+  margin: 0 -6px;
+  padding: 0 6px 6px;
+}
+
 .admin-sidebar-heading {
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
