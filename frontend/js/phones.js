@@ -33,6 +33,8 @@
       videosTitle: 'Video Telefon di Kedai', videosDesc: 'Lihat telefon jualan SG Mobile Fix dengan lebih dekat. Sahkan harga dan stok terkini melalui WhatsApp.',
       video1: 'Video telefon 1', video2: 'Video telefon 2', video3: 'Video telefon 3', openTikTok: 'Tak dapat main? Buka di TikTok',
       scrollDesktop: 'Gunakan mouse wheel atau scroll horizontal', scrollMobile: 'Scroll ke kiri atau kanan untuk melihat lebih banyak',
+      productImages: 'Gambar produk', goImage: 'Pergi ke gambar', enlargeImage: 'Besarkan gambar',
+      zoomHint: 'Cubit atau gunakan + / − untuk zum. Seret gambar apabila dizum.',
       goVideo: 'Pergi ke video telefon', moduleLoading: 'Memuatkan bahagian jualan telefon…', moduleFailed: 'Bahagian jualan tidak dapat dimuatkan. Cuba muat semula.'
     },
     en: {
@@ -62,6 +64,8 @@
       videosTitle: 'Phones for Sale — Videos', videosDesc: 'Take a closer look at phones sold at SG Mobile Fix. Confirm current prices and stock via WhatsApp.',
       video1: 'Phone video 1', video2: 'Phone video 2', video3: 'Phone video 3', openTikTok: "Can't play? Open on TikTok",
       scrollDesktop: 'Use mouse wheel or horizontal scroll', scrollMobile: 'Scroll left or right to see more',
+      productImages: 'Product images', goImage: 'Go to image', enlargeImage: 'Enlarge image',
+      zoomHint: 'Pinch or use + / − to zoom. Drag the image when zoomed in.',
       goVideo: 'Go to phone video', moduleLoading: 'Loading the phone sales section…', moduleFailed: 'Unable to load the sales section. Please refresh.'
     }
   };
@@ -212,9 +216,49 @@
       if (selected) detail(selected); else dialog.close();
     }
   }
+  let galleryProduct = null, galleryIndex = 0;
   function detail(p) {
+    if (galleryProduct !== p.id) { galleryProduct = p.id; galleryIndex = 0; }
     const content = $('phone-detail-content'), gallery = U.node('div', undefined, 'phone-detail-gallery');
-    if (p.images?.length) gallery.append(...p.images.map(i => U.image(p, i.url))); else gallery.append(U.image(p));
+    const dots = U.node('div', undefined, 'phone-gallery-dots');
+    gallery.id = 'phone-product-gallery';
+    gallery.setAttribute('role', 'region');
+    gallery.setAttribute('aria-label', U.t('productImages'));
+    dots.setAttribute('role', 'group'); dots.setAttribute('aria-label', U.t('productImages'));
+    const images = p.images?.length ? p.images : [{}];
+    galleryIndex = Math.min(galleryIndex, images.length - 1);
+    images.forEach((item, index) => {
+      const img = U.image(p, item.url);
+      const slide = U.node('button', undefined, 'phone-gallery-slide'); slide.type = 'button';
+      slide.setAttribute('aria-label', `${U.t('enlargeImage')} ${index + 1}: ${p.name}`);
+      slide.append(img);
+      if (img.tagName === 'IMG') {
+        const icon = U.node('span', '⛶', 'phone-gallery-expand'); icon.setAttribute('aria-hidden', 'true');
+        slide.append(icon);
+        slide.addEventListener('click', () => {
+          if (img.isConnected && img.naturalWidth) openPhoneImage(img.src, `${p.name} — ${index + 1}`);
+        });
+      } else slide.disabled = true;
+      gallery.append(slide);
+      const dot = U.node('button'); dot.type = 'button';
+      dot.setAttribute('aria-label', `${U.t('goImage')} ${index + 1}`);
+      dot.setAttribute('aria-controls', gallery.id);
+      dot.addEventListener('click', () => gallery.scrollTo({
+        left: index * (gallery.clientWidth + 12),
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
+      }));
+      dots.append(dot);
+    });
+    dots.hidden = images.length < 2;
+    const mark = () => [...dots.children].forEach((dot, i) => dot.setAttribute('aria-current', String(i === galleryIndex)));
+    mark();
+    gallery.addEventListener('scroll', () => {
+      galleryIndex = Math.max(0, Math.min(images.length - 1, Math.round(gallery.scrollLeft / (gallery.clientWidth + 12))));
+      mark();
+    }, { passive: true });
+    requestAnimationFrame(() => {
+      if (gallery.isConnected) gallery.scrollLeft = galleryIndex * (gallery.clientWidth + 12);
+    });
     const title = U.node('h2', p.name); title.id = 'phone-detail-title';
     const dl = U.node('dl', undefined, 'phone-specs');
     const rows = [['code', p.code], ['brand', p.brand], ['model', p.model], ['ram', p.ram], ['storage', p.storage],
@@ -222,9 +266,81 @@
       ['set', U.t(p.set)], ['accessories', U.localized(p, 'accessories')], ['warranty', U.localized(p, 'warranty')],
       ['battery', p.battery === null ? U.t('unknown') : p.battery + '%'], ['stock', p.stock === null ? U.t('unknown') : p.stock], ['status', U.status(p)]];
     rows.forEach(([key, value]) => dl.append(U.node('dt', U.t(key)), U.node('dd', String(value))));
-    content.replaceChildren(gallery, title, U.node('strong', U.price(p), 'phone-price'), dl, U.node('p', U.localized(p, 'description'), 'phone-description'));
+    content.replaceChildren(gallery, dots, title, U.node('strong', U.price(p), 'phone-price'), dl, U.node('p', U.localized(p, 'description'), 'phone-description'));
     if (p.status === 'available' && p.stock > 0) content.append(U.whatsapp(p));
     content.append(U.node('p', U.t('purchaseNote'), 'phone-note'));
+  }
+  let openPhoneImage = () => {};
+  function initPhoneLightbox() {
+    // Dialog berasingan berada di atas dialog butiran dalam top layer pelayar.
+    const box = $('phone-image-lightbox'), viewport = $('phone-lightbox-viewport'), img = $('phone-lightbox-image');
+    const minus = $('phone-zoom-out'), plus = $('phone-zoom-in'), reset = $('phone-zoom-reset');
+    let zoom = 1, x = 0, y = 0, width = 0, height = 0;
+    const pointers = new Map();
+    function paint() {
+      const maxX = Math.max(0, (width * zoom - viewport.clientWidth) / 2);
+      const maxY = Math.max(0, (height * zoom - viewport.clientHeight) / 2);
+      x = Math.max(-maxX, Math.min(maxX, x)); y = Math.max(-maxY, Math.min(maxY, y));
+      img.style.transform = `translate(-50%, -50%) translate(${x}px, ${y}px) scale(${zoom})`;
+      reset.textContent = `${Math.round(zoom * 100)}%`;
+      minus.disabled = zoom <= 1; plus.disabled = zoom >= 4;
+      viewport.classList.toggle('is-zoomed', zoom > 1);
+    }
+    function fit() {
+      if (!box.open || !img.naturalWidth) return;
+      const ratio = Math.min(viewport.clientWidth / img.naturalWidth, viewport.clientHeight / img.naturalHeight);
+      width = img.naturalWidth * ratio; height = img.naturalHeight * ratio;
+      img.style.width = `${width}px`; img.style.height = `${height}px`; paint();
+    }
+    function setZoom(value) { zoom = Math.max(1, Math.min(4, value)); paint(); }
+    openPhoneImage = (url, alt) => {
+      zoom = 1; x = y = 0; pointers.clear();
+      img.style.visibility = 'hidden'; img.alt = alt; img.src = url;
+      box.showModal(); paint();
+      if (img.complete && img.naturalWidth) { fit(); img.style.visibility = ''; }
+    };
+    img.addEventListener('load', () => { fit(); img.style.visibility = ''; });
+    img.addEventListener('error', () => { if (box.open) box.close(); });
+    new ResizeObserver(fit).observe(viewport);
+    minus.addEventListener('click', () => setZoom(zoom - .5));
+    plus.addEventListener('click', () => setZoom(zoom + .5));
+    reset.addEventListener('click', () => { x = y = 0; setZoom(1); });
+    $('phone-lightbox-close').addEventListener('click', () => box.close());
+    box.addEventListener('close', () => {
+      pointers.clear(); img.removeAttribute('src');
+      if (dialog.open && !dialog.contains(document.activeElement)) $('phone-detail-close').focus({ preventScroll: true });
+    });
+    box.addEventListener('keydown', event => {
+      if (event.key === '+' || event.key === '=') { event.preventDefault(); setZoom(zoom + .5); }
+      if (event.key === '-') { event.preventDefault(); setZoom(zoom - .5); }
+      if (event.key === '0') { event.preventDefault(); setZoom(1); }
+    });
+    viewport.addEventListener('dblclick', () => setZoom(zoom > 1 ? 1 : 2));
+    viewport.addEventListener('wheel', event => {
+      event.preventDefault(); setZoom(zoom + (event.deltaY < 0 ? .25 : -.25));
+    }, { passive: false });
+    viewport.addEventListener('pointerdown', event => {
+      if (event.pointerType === 'mouse' && event.button !== 0) return;
+      pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      viewport.setPointerCapture(event.pointerId);
+    });
+    viewport.addEventListener('pointermove', event => {
+      if (!pointers.has(event.pointerId)) return;
+      const before = [...pointers.values()], previous = pointers.get(event.pointerId);
+      pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      const after = [...pointers.values()];
+      if (after.length === 2) {
+        const distance = points => Math.hypot(points[0].x - points[1].x, points[0].y - points[1].y);
+        const oldDistance = distance(before);
+        if (oldDistance > 0) zoom = Math.max(1, Math.min(4, zoom * distance(after) / oldDistance));
+        x += (event.clientX - previous.x) / 2; y += (event.clientY - previous.y) / 2;
+      } else if (after.length === 1 && zoom > 1) {
+        x += event.clientX - previous.x; y += event.clientY - previous.y;
+      }
+      paint();
+    });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(type => viewport.addEventListener(type, event => pointers.delete(event.pointerId)));
+    dialog.addEventListener('close', () => { if (box.open) box.close(); });
   }
   async function refresh() {
     if (!ready || loading || document.hidden) return;
@@ -373,6 +489,7 @@ function initVideos() {
   }
   function initClient() {
     dialog = $('phone-detail');
+    initPhoneLightbox();
     $('phone-detail-close').addEventListener('click', () => dialog.close());
     dialog.addEventListener('click', e => {
       if (e.target !== dialog) return;
