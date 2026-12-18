@@ -1,549 +1,711 @@
- <!---  admin.html --->
-<!DOCTYPE html>
-<html lang="ms">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Admin Panel - SG Mobile Fix Setia Alam</title>
-  <script>
-    (() => {
-      let theme;
-      try { theme = localStorage.getItem('theme'); } catch (_) {}
-      if (theme !== 'light' && theme !== 'dark') {
-        theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-      }
-      document.documentElement.dataset.theme = theme;
-      document.documentElement.style.colorScheme = theme;
-    })();
-  </script>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
-<!-- 📌 css acsess 📌 -->
-  <link rel="stylesheet" href="css/styles.css">
-  <link rel="css/stylesheet" href="css/ai-chatbot.css">
-  <link rel="stylesheet" href="css/admin-panel.css?v=4">
-  <link rel="stylesheet" href="css/phones.css">
-  <link rel="stylesheet" href="css/notification-image-admin.css">
-  <link rel="stylesheet" href="css/admin-content-ai.css">
-</head>
-<body class="min-h-screen">
+/* ==========================================
+   ADMIN PANEL CSS - SG Mobile Fix Setia Alam
+   ========================================== */
 
-  <!-- LOGIN SCREEN -->
-  <div id="login-screen" class="min-h-screen flex flex-col items-center justify-center px-4">
-    <div class="w-full max-w-sm mb-4">
-      <a id="admin-login-back" href="index.html?menu=open" class="inline-flex items-center text-sm font-semibold text-gray-600 hover:text-blue-600 transition">
-        <i class="fas fa-arrow-left mr-2"></i> Kembali
-      </a>
-    </div>
-    <div class="admin-card w-full max-w-sm p-8">
-      <div class="text-center mb-6">
-        <img src="https://raw.githubusercontent.com/Lilmoki91/sg-mobile-fix-setia-alam/refs/heads/main/assets/logo/logo-sg-mobile.webp"
-             alt="SG Mobile Fix" class="h-20 mx-auto mb-4 object-contain">
-        <h1 class="text-xl font-bold text-gray-800">Panel Admin</h1>
-        <p class="text-sm text-gray-500 mt-1">SG Mobile Fix Setia Alam</p>
-      </div>
-      <form id="login-form" class="space-y-4">
-        <div>
-          <label for="admin-password" class="block text-sm font-semibold text-gray-700 mb-1">Kata Laluan</label>
-          <input type="password" id="admin-password" required autocomplete="current-password" aria-describedby="login-error"
-                 class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                 placeholder="Masukkan kata laluan">
-        </div>
-        <button type="submit"
-                class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl transition">
-          Log Masuk
-        </button>
-        <p id="login-error" role="alert" class="text-red-500 text-sm text-center hidden"></p>
-      </form>
-    </div>
-  </div>
+/* ===== ADMIN PANEL - NO BOTTOM NAV ===== */
+body:has(#admin-dashboard) .mobile-bottom-nav,
+body:has(#admin-dashboard) #mobile-menu-overlay,
+body:has(#admin-dashboard) #mobile-menu,
+body:has(#admin-dashboard) .floating {
+  display: none !important;
+}
 
-  <!-- ADMIN DASHBOARD -->
-  <div id="admin-dashboard" class="hidden">
-    <!-- Header -->
-    <nav id="admin-header" class="sticky top-0 z-50 bg-gradient-to-r from-blue-700 to-blue-900 text-white shadow-lg">
-      <div class="container mx-auto px-4 py-3 flex justify-between items-center">
-        <div class="flex items-center gap-3">
-          <button id="admin-menu-toggle" type="button" class="admin-menu-toggle" aria-label="Buka menu" aria-controls="admin-sidebar" aria-expanded="false">
-            <i class="fas fa-bars" aria-hidden="true"></i>
-          </button>
-          <img src="https://raw.githubusercontent.com/Lilmoki91/sg-mobile-fix-setia-alam/refs/heads/main/assets/logo/logo-sg-mobile.webp"
-               alt="Logo" class="h-10 w-auto object-contain bg-white rounded-full p-1">
-          <div>
-            <h1 class="font-bold text-lg">Admin Panel</h1>
-            <p class="text-xs text-blue-200">SG Mobile Fix Setia Alam</p>
-          </div>
-        </div>
-        <div class="flex items-center gap-2">
-          <button id="logout-btn" class="text-sm bg-white/20 hover:bg-white/30 px-4 py-2 rounded-full transition">
-            <i class="fas fa-sign-out-alt mr-1"></i> <span data-i18n-key="Logout">Log Keluar</span>
-          </button>
-        </div>
-      </div>
-    </nav>
+/* ===== NOTIFICATION COMPOSER ===== */
+body.admin-notice-open {
+  overflow: hidden;
+}
+.phone-dialog.admin-notice-dialog {
+  width: min(94vw, 640px);
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+}
+.admin-notice-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+.admin-notice-header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+  min-height: 60px;
+  padding: 16px 60px 16px 20px;
+  border-bottom: 1px solid #cbd5e1;
+}
+.admin-notice-header h2 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.35;
+}
+.admin-notice-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  font-size: 30px;
+  line-height: 1;
+  cursor: pointer;
+  transition: color .15s, background-color .15s, transform .15s;
+  -webkit-tap-highlight-color: transparent;
+}
+.admin-notice-close svg {
+  display: block;
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+}
+.admin-notice-close:hover:not(:disabled),
+.admin-notice-close:active:not(:disabled) {
+  color: #ef4444;
+  background: #ef444426;
+}
+.admin-notice-close:active:not(:disabled) {
+  transform: scale(.92);
+}
+.admin-notice-close:focus-visible {
+  outline: 2px solid #ef4444;
+  outline-offset: 2px;
+}
+.admin-notice-dialog .admin-notice-form {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 20px;
+  scroll-padding-block: 20px;
+}
+.admin-notice-language {
+  min-width: 0;
+  margin: 0;
+  padding: 12px 14px 16px;
+  border: 1px solid #cbd5e1;
+  border-radius: 16px;
+}
+.admin-notice-language legend {
+  padding: 0 6px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.admin-notice-language label + label {
+  margin-top: 14px;
+}
+.admin-notice-language label > span {
+  display: block;
+  margin-bottom: 6px;
+}
+.admin-notice-language textarea {
+  display: block;
+  resize: vertical;
+  min-height: 120px;
+}
+html[data-theme="dark"] .admin-notice-language {
+  border-color: #475569;
+}
+.admin-notice-form input,
+.admin-notice-form textarea,
+.admin-notice-form select {
+  background: #fff;
+  color: #0f172a;
+  font-size: 16px;
+}
+.admin-notice-form [role="status"] {
+  overflow-wrap: anywhere;
+}
+.admin-notice-dialog button:disabled {
+  opacity: .5;
+  cursor: wait;
+}
+html[data-theme="dark"] .admin-notice-form input,
+html[data-theme="dark"] .admin-notice-form textarea,
+html[data-theme="dark"] .admin-notice-form select {
+  background: #0f172a;
+  color: #f8fafc;
+  border-color: #475569;
+}
 
-    <div id="admin-sidebar-overlay" class="admin-sidebar-overlay" aria-hidden="true" hidden></div>
-    <aside id="admin-sidebar" class="admin-sidebar" role="dialog" aria-modal="true" aria-labelledby="admin-sidebar-title" aria-hidden="true" inert>
-      <div class="admin-sidebar-heading">
-        <div>
-          <h2 id="admin-sidebar-title">Panel Admin</h2>
-          <p>SG Mobile Fix Setia Alam</p>
-        </div>
-        <button id="admin-menu-close" type="button" class="admin-menu-close" aria-label="Tutup menu">
-          <i class="fas fa-xmark" aria-hidden="true"></i>
-        </button>
-      </div>
-      <div class="admin-sidebar-content">
-      <button id="admin-language-toggle" type="button" class="admin-sidebar-language" title="Tukar Bahasa / Switch Language">
-        <i class="fas fa-globe" aria-hidden="true"></i>
-        <span id="admin-lang-text">MS / EN</span>
-        <i class="fas fa-arrows-rotate" aria-hidden="true"></i>
-      </button>
-      <button id="admin-theme-toggle" type="button" class="admin-sidebar-theme" aria-pressed="false" aria-label="Mod gelap">
-        <i id="admin-theme-icon" class="fas fa-moon" aria-hidden="true"></i>
-        <span id="admin-theme-text">Mod Gelap</span>
-        <span class="admin-theme-switch" aria-hidden="true"></span>
-      </button>
-      <nav id="admin-tab-nav" class="admin-sidebar-nav" aria-label="Menu admin">
-        <button type="button" class="admin-tab-btn bg-blue-600 text-white" data-tab="bookings" aria-current="page">
-          <i class="fas fa-calendar-check" aria-hidden="true"></i> <span>Tempahan</span>
-        </button>
-        <button type="button" class="admin-tab-btn bg-gray-200 text-gray-700" data-tab="services">
-          <i class="fas fa-tools" aria-hidden="true"></i> <span>Servis</span>
-        </button>
-        <button type="button" class="admin-tab-btn bg-gray-200 text-gray-700" data-tab="hours">
-          <i class="fas fa-clock" aria-hidden="true"></i> <span>Waktu Operasi</span>
-        </button>
-        <button type="button" class="admin-tab-btn bg-gray-200 text-gray-700" data-tab="phones">
-          <i class="fas fa-mobile-screen-button" aria-hidden="true"></i> <span data-phone-text="catalog">Telefon Dijual</span>
-        </button>
-        <button type="button" class="admin-tab-btn bg-gray-200 text-gray-700" data-tab="phone-videos">
-          <i class="fas fa-video" aria-hidden="true"></i> <span data-phone-text="videoMenu">Video Telefon Dijual</span>
-        </button>
-        <button type="button" class="admin-tab-btn bg-gray-200 text-gray-700" data-tab="testimonial-videos">
-          <i class="fas fa-comments" aria-hidden="true"></i> <span data-phone-text="testimonialMenu">Video Testimoni</span>
-        </button>
-        <button type="button" class="admin-tab-btn bg-gray-200 text-gray-700" data-tab="notifications">
-          <i class="fas fa-bullhorn" aria-hidden="true"></i> <span id="admin-content-tab-label">Promosi &amp; Pengumuman</span>
-        </button>
-        <button type="button" class="admin-tab-btn bg-gray-200 text-gray-700" data-tab="gallery">
-          <i class="fas fa-images" aria-hidden="true"></i> <span>Gambar Kedai</span>
-        </button>
-      </nav>
-      </div>
-      <footer class="admin-sidebar-footer">
-        <a class="admin-repo-cta" href="https://github.com/Lilmoki91/sg-mobile-fix-setia-alam" target="_blank" rel="noopener noreferrer" aria-label="GitHub: sg-mobile-fix-setia-alam (tab baharu / new tab)">
-          <span class="admin-repo-icon" aria-hidden="true"><i class="fab fa-github"></i></span>
-          <span class="admin-repo-text">
-            <span class="admin-repo-title">GitHub Repository</span>
-            <span class="admin-repo-name">sg-mobile-fix-setia-alam</span>
-          </span>
-          <i class="fas fa-arrow-up-right-from-square admin-repo-arrow" aria-hidden="true"></i>
-        </a>
-      </footer>
-    </aside>
+/* ===== ADMIN PANEL BASE ===== */
+.admin-card {
+  background: white;
+  border-radius: 1rem;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+}
 
-    <main id="admin-main" class="container mx-auto px-4 py-6 max-w-4xl">
-      <div id="admin-panels">
-        <!-- BOOKING PANEL -->
-        <div id="admin-booking-panel">
-      <!-- Stats -->
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
-        <div class="admin-card p-4 text-center">
-          <p class="text-2xl font-bold text-blue-600" id="stat-total">0</p>
-          <p class="text-xs text-gray-500" data-i18n-key="StatTotal">Jumlah</p>
-        </div>
-        <div class="admin-card p-4 text-center">
-          <p class="text-2xl font-bold text-amber-500" id="stat-pending">0</p>
-          <p class="text-xs text-gray-500" data-i18n-key="StatPending">Menunggu</p>
-        </div>
-        <div class="admin-card p-4 text-center">
-          <p class="text-2xl font-bold text-green-600" id="stat-confirmed">0</p>
-          <p class="text-xs text-gray-500" data-i18n-key="StatConfirmed">Disahkan</p>
-        </div>
-        <div class="admin-card p-4 text-center">
-          <p class="text-2xl font-bold text-red-600" id="stat-rejected">0</p>
-          <p class="text-xs text-gray-500" data-i18n-key="StatRejected">Ditolak</p>
-        </div>
-      </div>
+/* ===== LOGIN BACK LINK ===== */
+#login-screen #admin-login-back:hover,
+#login-screen #admin-login-back:active,
+#login-screen #admin-login-back:focus-visible {
+  color: #2563eb !important;
+}
 
-        <!-- Filters -->
-        <div class="admin-card p-4 mb-6">
-          <div class="flex flex-wrap gap-2 justify-center">
-            <button class="filter-admin-btn px-4 py-2 rounded-full text-sm font-bold bg-blue-600 text-white" data-filter="all">
-              <span data-i18n-key="AdminFilterAll">Semua</span>
-            </button>
-            <button class="filter-admin-btn px-4 py-2 rounded-full text-sm font-bold bg-gray-200 text-gray-700" data-filter="pending">
-              <span data-i18n-key="BookingStatusPending">Menunggu</span>
-            </button>
-            <button class="filter-admin-btn px-4 py-2 rounded-full text-sm font-bold bg-gray-200 text-gray-700" data-filter="confirmed">
-              <span data-i18n-key="BookingStatusConfirmed">Disahkan</span>
-            </button>
-            <button class="filter-admin-btn px-4 py-2 rounded-full text-sm font-bold bg-gray-200 text-gray-700" data-filter="rejected">
-              <span data-i18n-key="BookingStatusRejected">Ditolak</span>
-            </button>
-          </div>
-        </div>
+#login-screen #admin-login-back i {
+  color: inherit;
+}
 
-        <!-- Import / Export -->
-        <div class="admin-card p-4 mb-6">
-          <div class="flex flex-wrap gap-2 justify-center">
-            <button id="export-json-btn" class="px-4 py-2 rounded-full text-sm font-bold bg-indigo-600 text-white hover:bg-indigo-700 transition">
-              <i class="fas fa-download mr-1"></i> <span data-i18n-key="ExportJSON">Eksport JSON</span>
-            </button>
-            <button id="import-json-btn" class="px-4 py-2 rounded-full text-sm font-bold bg-amber-600 text-white hover:bg-amber-700 transition">
-              <i class="fas fa-upload mr-1"></i> <span data-i18n-key="ImportJSON">Import JSON</span>
-            </button>
-            <input type="file" id="import-json-file" accept="application/json" class="hidden">
-          </div>
-          <p class="text-xs text-gray-500 text-center mt-2" data-i18n-key="ImportExportNote">
-            Import/Eksport boleh digunakan untuk backup atau sync antara peranti admin dan pelanggan.
-          </p>
-        </div>
+#login-screen #admin-login-back:focus-visible {
+  outline: 2px solid #60a5fa;
+  outline-offset: 4px;
+  border-radius: 4px;
+}
 
-        <!-- Booking List -->
-        <div id="admin-booking-list" class="space-y-4">
-          <!-- Cards generated by JS -->
-        </div>
+/* ===== SIDEBAR NAVIGATION ===== */
+body.admin-menu-open {
+  overflow: hidden;
+}
 
-        <!-- Empty state -->
-        <div id="admin-empty" class="hidden text-center py-12">
-          <i class="fas fa-calendar-times text-4xl text-gray-300 mb-3"></i>
-          <p class="text-gray-500" data-i18n-key="BookingNoAppointments">Tiada tempahan untuk ditunjukkan.</p>
-        </div>
-      </div>
+.admin-menu-toggle,
+.admin-menu-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  font-size: 20px;
+  transition: background 0.2s, transform 0.2s;
+}
 
-      <!-- SERVICE PANEL -->
-      <div id="admin-service-panel" class="hidden">
-        <div class="admin-card p-4 mb-6">
-          <div class="flex flex-wrap gap-2 justify-between items-center mb-4">
-            <h2 class="text-lg font-bold text-gray-800">Pengurusan Servis</h2>
-            <div class="flex flex-wrap gap-2">
-              <button id="import-default-services-btn" class="px-4 py-2 rounded-full text-sm font-bold bg-purple-600 text-white hover:bg-purple-700 transition">
-                <i class="fas fa-cloud-upload-alt mr-1"></i> Import ke Firebase
-              </button>
-              <button id="seed-services-btn" class="px-4 py-2 rounded-full text-sm font-bold bg-teal-600 text-white hover:bg-teal-700 transition">
-                <i class="fas fa-seedling mr-1"></i> Reset Default
-              </button>
-              <button id="export-services-btn" class="px-4 py-2 rounded-full text-sm font-bold bg-indigo-600 text-white hover:bg-indigo-700 transition">
-                <i class="fas fa-download mr-1"></i> Eksport
-              </button>
-              <button id="import-services-btn" class="px-4 py-2 rounded-full text-sm font-bold bg-amber-600 text-white hover:bg-amber-700 transition">
-                <i class="fas fa-upload mr-1"></i> Import
-              </button>
-              <input type="file" id="import-services-file" accept="application/json" class="hidden">
-            </div>
-          </div>
-          <p class="text-xs text-gray-500">
-            Tambah, edit atau padam servis. Perubahan akan dipaparkan secara langsung di halaman utama.
-          </p>
-        </div>
+.admin-menu-toggle {
+  background: rgba(255, 255, 255, 0.16);
+  color: white;
+}
 
-        <!-- Service Form -->
-        <div class="admin-card p-5 mb-6">
-          <h3 id="service-form-title" class="text-md font-bold text-gray-800 mb-4">Tambah Servis Baharu</h3>
-          <form id="service-form" class="space-y-4">
-            <input type="hidden" id="service-id">
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label class="block text-sm font-semibold text-gray-700 mb-1">Tajuk (BM)</label>
-                <input type="text" id="service-title-ms" required class="w-full px-4 py-2 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500">
-              </div>
-              <div>
-                <label class="block text-sm font-semibold text-gray-700 mb-1">Tajuk (EN)</label>
-                <input type="text" id="service-title-en" required class="w-full px-4 py-2 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500">
-              </div>
-            </div>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label class="block text-sm font-semibold text-gray-700 mb-1">Penerangan (BM)</label>
-                <textarea id="service-desc-ms" rows="2" required class="w-full px-4 py-2 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"></textarea>
-              </div>
-              <div>
-                <label class="block text-sm font-semibold text-gray-700 mb-1">Penerangan (EN)</label>
-                <textarea id="service-desc-en" rows="2" required class="w-full px-4 py-2 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"></textarea>
-              </div>
-            </div>
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
-              <div>
-                <label class="block text-sm font-semibold text-gray-700 mb-1">Harga (RM)</label>
-                <input type="text" id="service-price" placeholder="150 / N/A" required class="w-full px-4 py-2 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500">
-              </div>
-              <div>
-                <label class="block text-sm font-semibold text-gray-700 mb-1">Jenis Ikon</label>
-                <select id="service-type" class="w-full px-4 py-2 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500">
-                  <option value="battery">Bateri</option>
-                  <option value="camera">Kamera</option>
-                  <option value="casing">Casing</option>
-                  <option value="charging">Charging</option>
-                  <option value="diagnostic">Diagnostik</option>
-                  <option value="speaker">Speaker</option>
-                  <option value="power">Power Button</option>
-                  <option value="screen">Screen</option>
-                  <option value="software">Software</option>
-                  <option value="tablet">Tablet</option>
-                  <option value="water">Water Damage</option>
-                  <option value="button">Button</option>
-                  <option value="backglass">Backglass</option>
-                  <option value="watch">iWatch</option>
-                  <option value="faceid">Face ID</option>
-                  <option value="motherboard">Motherboard</option>
-                  <option value="screencolor">Screen Color</option>
-                  <option value="genuine">Genuine Part</option>
-                </select>
-              </div>
-              <div>
-                <label class="block text-sm font-semibold text-gray-700 mb-1">Kategori</label>
-                <input type="text" id="service-category" placeholder="iphone android tablet" required class="w-full px-4 py-2 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500">
-              </div>
-              <div>
-                <label class="block text-sm font-semibold text-gray-700 mb-1">Susunan</label>
-                <input type="number" id="service-order" value="0" required class="w-full px-4 py-2 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500">
-              </div>
-            </div>
-            <div>
-              <label class="block text-sm font-semibold text-gray-700 mb-1">Mesej WhatsApp</label>
-              <textarea id="service-whatsapp" rows="2" required class="w-full px-4 py-2 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"></textarea>
-            </div>
-            <div class="flex items-center gap-2">
-              <input type="checkbox" id="service-active" checked class="w-4 h-4 text-blue-600 rounded">
-              <label for="service-active" class="text-sm font-semibold text-gray-700">Aktif</label>
-              <input type="checkbox" id="service-original" class="w-4 h-4 text-amber-600 rounded ml-4">
-              <label for="service-original" class="text-sm font-semibold text-gray-700">Original Part</label>
-            </div>
-            <p class="text-sm text-gray-500" data-i18n-key="ServiceNotificationHelp">Simpan servis dahulu, kemudian klik Notifikasi dan pilih tempoh 7 hari atau kekal pada kad servis aktif di bawah.</p>
-            <div class="flex gap-2 pt-2">
-              <button type="submit" id="service-submit-btn" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl transition">
-                <i class="fas fa-plus mr-2"></i> Tambah Servis
-              </button>
-              <button type="button" id="service-cancel-btn" class="hidden px-6 bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold py-3 rounded-xl transition">
-                Batal
-              </button>
-            </div>
-          </form>
-        </div>
+.admin-menu-toggle:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
 
-        <!-- Service List -->
-        <div id="admin-service-list" class="space-y-4">
-          <!-- Cards generated by JS -->
-        </div>
+.admin-menu-close {
+  background: #fee2e2;
+  color: #dc2626;
+}
 
-        <!-- Empty state -->
-        <div id="admin-service-empty" class="hidden text-center py-12">
-          <i class="fas fa-tools text-4xl text-gray-300 mb-3"></i>
-          <p class="text-gray-500">Tiada servis untuk ditunjukkan.</p>
-        </div>
-      </div>
+.admin-menu-close:hover,
+.admin-menu-close:active {
+  background: #dc2626;
+  color: white;
+}
 
-        <section id="admin-phones-panel" class="hidden phone-admin">
-          <div class="admin-card p-5 mb-6">
-            <h2 class="text-lg font-bold" data-phone-text="manage">Pengurusan Telefon</h2>
-            <p class="phone-note" data-phone-text="adminNote">Butiran dalam Firestore, gambar dalam Cloudinary. Produk baharu disimpan sebagai draf sehingga diterbitkan.</p>
-            <p id="phone-admin-message" role="status" aria-live="polite"></p>
-            <form id="phone-login-form" class="phone-login">
-              <label for="phone-password" data-phone-text="access">Sahkan akses dengan kata laluan galeri</label>
-              <input id="phone-password" type="password" required autocomplete="current-password">
-              <button type="submit" data-phone-text="verify">Sahkan akses</button>
-            </form>
-            <div id="phone-admin-controls" class="hidden">
-              <div class="phone-actions"><button id="phone-new" type="button" data-phone-text="new">Produk baharu</button><button id="phone-redmi" type="button" data-phone-text="redmi">Isi draf Redmi Note 13</button><button id="phone-admin-refresh" type="button" data-phone-text="refresh">Muat semula</button></div>
-              <form id="phone-product-form">
-                <input id="phone-product-id" type="hidden">
-                <div id="phone-fields" class="phone-form-grid"></div>
-                <label class="phone-check"><input id="phone-published" type="checkbox"><span data-phone-text="publish">Terbitkan kepada pelanggan</span></label>
-                <label for="phone-files" data-phone-text="upload">Tambah gambar (JPEG, PNG, WebP; 5 MB setiap gambar; maksimum 6)</label>
-                <input id="phone-files" type="file" accept="image/jpeg,image/png,image/webp" multiple>
-                <p class="phone-note" data-phone-text="imageHelp">Gambar pertama ialah gambar utama. Buang gambar atau susun semula sebelum simpan.</p>
-                <div id="phone-image-editor" class="phone-image-editor"></div>
-                <div class="phone-actions"><button type="submit" data-phone-text="save">Simpan produk</button><button id="phone-cancel" type="button" data-phone-text="cancel">Batal edit</button></div>
-              </form>
-              <p class="phone-note" data-i18n-key="PhoneNotificationHelp">Simpan dan terbitkan produk dahulu, kemudian klik Notifikasi dan pilih tempoh 7 hari atau kekal pada kad produk di bawah.</p>
-              <div id="phone-admin-list" class="phone-grid"></div>
-            </div>
-          </div>
-        </section>
+.admin-menu-close:active {
+  transform: scale(0.92);
+}
 
-        <section id="admin-phone-videos-panel" class="hidden phone-admin" aria-labelledby="phone-video-admin-title">
-          <div class="admin-card p-5 mb-6 phone-video-admin">
-                <h3 id="phone-video-admin-title" data-phone-text="videoManage">Pengurusan Video TikTok</h3>
-                <p class="phone-note" data-phone-text="videoHelp">Masukkan ID 19 digit daripada pautan TikTok /video/ID. Ini menambah video sedia ada, bukan memuat naik fail. Maksimum 30 video.</p>
-                <p id="phone-video-message" role="status" aria-live="polite"></p>
-                <form id="phone-video-form">
-                  <input id="phone-video-edit-id" type="hidden">
-                  <div class="phone-form-grid">
-                    <label><span data-phone-text="videoId">ID video TikTok</span><input id="phone-video-id" type="text" inputmode="numeric" pattern="[0-9]{19}" maxlength="19" required placeholder="7705292294714428690"></label>
-                    <label><span data-phone-text="videoOrder">Susunan (1 = pertama)</span><input id="phone-video-order" type="number" min="1" max="30" value="1" required></label>
-                    <label><span data-phone-text="videoTitleMs">Tajuk (BM)</span><input id="phone-video-title-ms" maxlength="120" required></label>
-                    <label><span data-phone-text="videoTitleEn">Tajuk (EN)</span><input id="phone-video-title-en" maxlength="120" required></label>
-                  </div>
-                  <label class="phone-check"><input id="phone-video-active" type="checkbox" checked><span data-phone-text="videoActive">Paparkan kepada pelanggan</span></label>
-                  <div class="phone-actions"><button type="submit" data-phone-text="videoSave">Simpan video</button><button id="phone-video-cancel" type="button" data-phone-text="cancel">Batal suntingan</button><button id="phone-video-refresh" type="button" data-phone-text="refresh">Muat semula</button></div>
-                </form>
-                <div id="phone-video-admin-list" class="phone-grid"></div>
-          </div>
-        </section>
+.admin-sidebar-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(15, 23, 42, 0.6);
+  backdrop-filter: blur(4px);
+}
 
-        <section id="admin-testimonial-videos-panel" class="hidden phone-admin" aria-labelledby="testimonial-video-admin-title">
-          <div class="admin-card p-5 mb-6 phone-video-admin">
-            <h3 id="testimonial-video-admin-title" data-phone-text="testimonialManage">Pengurusan Video Testimoni</h3>
-            <p class="phone-note" data-phone-text="videoHelp">Masukkan ID 19 digit daripada pautan TikTok /video/ID. Maksimum 30 video.</p>
-            <p id="testimonial-video-message" role="status" aria-live="polite"></p>
-            <form id="testimonial-video-form">
-              <input id="testimonial-video-edit-id" type="hidden">
-              <div class="phone-form-grid">
-                <label><span data-phone-text="videoId">ID video TikTok</span><input id="testimonial-video-id" type="text" inputmode="numeric" pattern="[0-9]{19}" maxlength="19" required></label>
-                <label><span data-phone-text="videoOrder">Susunan (1 = pertama)</span><input id="testimonial-video-order" type="number" min="1" max="30" value="1" required></label>
-                <label><span data-phone-text="videoTitleMs">Tajuk (BM)</span><input id="testimonial-video-title-ms" maxlength="120" required></label>
-                <label><span data-phone-text="videoTitleEn">Tajuk (EN)</span><input id="testimonial-video-title-en" maxlength="120" required></label>
-              </div>
-              <label class="phone-check"><input id="testimonial-video-active" type="checkbox" checked><span data-phone-text="videoActive">Paparkan kepada pelanggan</span></label>
-              <div class="phone-actions">
-                <button type="submit" data-phone-text="videoSave">Simpan video</button>
-                <button id="testimonial-video-cancel" type="button" data-phone-text="cancel">Batal suntingan</button>
-                <button id="testimonial-video-refresh" type="button" data-phone-text="refresh">Muat semula</button>
-              </div>
-            </form>
-            <div id="testimonial-video-admin-list" class="phone-grid"></div>
-          </div>
-        </section>
+.admin-sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 1001;
+  width: min(320px, 90vw);
+  height: 100vh;
+  height: 100dvh;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  padding: max(24px, env(safe-area-inset-top)) 18px max(24px, env(safe-area-inset-bottom));
+  overflow: hidden;
+  background: #fff;
+  color: #1e293b;
+  box-shadow: 12px 0 40px rgba(15, 23, 42, 0.2);
+  visibility: hidden;
+  transform: translateX(-100%);
+  transition: transform 0.25s ease, visibility 0.25s;
+}
 
-        <section id="admin-hours-panel" class="hidden">
-          <div class="admin-card p-5 mb-6">
-            <h2 class="text-lg font-bold mb-2">Tetapan Waktu Operasi</h2>
-            <p class="text-sm text-gray-500 mb-4">Waktu Malaysia (Asia/Kuala_Lumpur). Masa yang sama digunakan pada hari terpilih; slot appointment setiap 30 minit, sebelum masa tutup. Tidak menyokong operasi merentas tengah malam.</p>
-            <p id="hours-message" role="status" aria-live="polite" class="text-sm mb-4"></p>
-            <form id="hours-login-form" class="space-y-3 mb-4">
-              <label for="hours-password" class="block text-sm font-semibold">Sahkan akses menggunakan kata laluan galeri</label>
-              <input id="hours-password" type="password" required autocomplete="current-password" class="w-full border rounded-xl px-4 py-2">
-              <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded-xl">Sahkan akses tetapan</button>
-            </form>
-            <form id="hours-form" class="space-y-4 hidden">
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div><label for="hours-opening" class="block text-sm font-semibold mb-1">Masa buka</label><input id="hours-opening" type="time" required class="w-full border rounded-xl px-4 py-2"></div>
-                <div><label for="hours-closing" class="block text-sm font-semibold mb-1">Masa tutup</label><input id="hours-closing" type="time" required class="w-full border rounded-xl px-4 py-2"></div>
-              </div>
-              <fieldset><legend class="text-sm font-semibold mb-2">Hari operasi</legend><div id="hours-days" class="flex flex-wrap gap-4"></div></fieldset>
-              <p id="hours-preview" class="text-sm text-blue-700"></p>
-              <p id="hours-slots-preview" class="text-sm text-gray-600"></p>
-              <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded-xl">Simpan Perubahan</button>
-            </form>
-          </div>
-        </section>
+.admin-sidebar.is-open {
+  visibility: visible;
+  transform: translateX(0);
+}
 
-        <section id="admin-notifications-panel" class="hidden" aria-labelledby="notification-admin-title">
-          <div class="admin-card p-5 mb-6">
-            <h2 id="notification-admin-title" class="text-lg font-bold mb-2">Promosi &amp; Pengumuman</h2>
-            <p class="text-sm text-gray-500 mb-4">Promosi servis dan telefon dipaparkan di laman utama. Pengumuman sahaja masuk ke loceng. Pilih tempoh 7 hari atau kekal; jangan masukkan data peribadi pelanggan.</p>
-            <form id="store-notification-form" class="space-y-4">
-              <div>
-                <label for="store-notification-lifetime" class="block text-sm font-semibold mb-1">Tempoh Paparan</label>
-                <select id="store-notification-lifetime" class="w-full border rounded-xl px-4 py-2" required>
-                  <option value="permanent">Kekal — sehingga admin padam</option>
-                  <option value="temporary">Sementara — 7 hari</option>
-                </select>
-              </div>
-              <div>
-                <label for="store-notification-type" class="block text-sm font-semibold mb-1">Kategori</label>
-                <select id="store-notification-type" class="w-full border rounded-xl px-4 py-2" required>
-                  <option value="announcement">Pengumuman</option>
-                  <option value="service">Promosi Servis</option>
-                  <option value="stock">Promosi Telefon</option>
-                </select>
-              </div>
-              <div>
-                <label for="store-notification-title" class="block text-sm font-semibold mb-1">Tajuk (BM)</label>
-                <input id="store-notification-title" type="text" maxlength="120" class="w-full border rounded-xl px-4 py-2" required>
-              </div>
-              <div>
-                <label for="store-notification-message" class="block text-sm font-semibold mb-1">Mesej (BM)</label>
-                <textarea id="store-notification-message" rows="3" maxlength="1000" class="w-full border rounded-xl px-4 py-2" required></textarea>
-              </div>
-              <div>
-                <label for="store-notification-title-en" class="block text-sm font-semibold mb-1">Tajuk (EN, pilihan)</label>
-                <input id="store-notification-title-en" type="text" maxlength="120" class="w-full border rounded-xl px-4 py-2">
-              </div>
-              <div>
-                <label for="store-notification-message-en" class="block text-sm font-semibold mb-1">Mesej (EN, pilihan)</label>
-                <textarea id="store-notification-message-en" rows="3" maxlength="1000" class="w-full border rounded-xl px-4 py-2"></textarea>
-                <p class="text-xs text-gray-500 mt-1">Isi kedua-dua bahasa untuk paparan dwibahasa. Jika English kosong, teks BM digunakan.</p>
-              </div>
-              <div>
-                <label for="store-notification-link" class="block text-sm font-semibold mb-1">Link (pilihan)</label>
-                <input id="store-notification-link" type="text" maxlength="500" placeholder="/phones atau /servis" aria-describedby="store-notification-link-help" class="w-full border rounded-xl px-4 py-2">
-                <p id="store-notification-link-help" class="text-xs text-gray-500 mt-1">Pautan dalaman sahaja. Promosi tanpa pautan membuka katalog mengikut kategori. Untuk akses produk tertentu, cipta promosi daripada kad servis atau telefon.</p>
-              </div>
-              <button type="submit" id="store-notification-submit" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-5 py-3 rounded-xl disabled:opacity-60">Terbitkan</button>
-              <p id="store-notification-admin-status" class="text-sm text-gray-600" role="status" aria-live="polite"></p>
-            </form>
-            <h3 class="font-bold mt-6 mb-3">Senarai Promosi &amp; Pengumuman</h3>
-            <button id="store-notifications-refresh" type="button" class="text-sm font-semibold text-blue-600 mb-3">Muat semula / Bersihkan tamat tempoh</button>
-            <div id="store-notifications-admin-list" class="space-y-3"></div>
-          </div>
-        </section>
+.admin-sidebar-content {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+  margin: 0 -6px;
+  padding: 0 6px 6px;
+}
 
-        <section id="admin-gallery-panel" class="hidden">
-          <div class="admin-card p-5 mb-6">
-            <h2 class="text-lg font-bold mb-2">Pengurusan Gambar Kedai</h2>
-            <p class="text-sm text-gray-500 mb-4">Gambar disimpan di Cloudinary. Upload pertama mengaktifkan galeri baharu menggantikan gambar asal. JPEG, PNG atau WebP, maksimum 5 MB.</p>
-            <p id="gallery-message" role="status" aria-live="polite" class="text-sm mb-4"></p>
-            <form id="gallery-login-form" class="space-y-3">
-              <label for="gallery-password" class="block text-sm font-semibold">Sahkan kata laluan galeri</label>
-              <input id="gallery-password" type="password" required autocomplete="current-password" class="w-full border rounded-xl px-4 py-2">
-              <button class="bg-blue-600 text-white px-4 py-2 rounded-xl" type="submit">Sahkan akses galeri</button>
-            </form>
-            <form id="gallery-form" class="hidden space-y-4">
-              <input id="gallery-id" type="hidden">
-              <div>
-                <label for="gallery-title" class="block text-sm font-semibold mb-1">Tajuk / teks alternatif gambar</label>
-                <input id="gallery-title" maxlength="120" required class="w-full border rounded-xl px-4 py-2">
-              </div>
-              <div>
-                <label for="gallery-file" class="block text-sm font-semibold mb-1">Gambar (wajib untuk gambar baharu)</label>
-                <input id="gallery-file" type="file" accept="image/jpeg,image/png,image/webp" class="w-full">
-                <img id="gallery-preview" alt="Pratonton gambar" class="hidden rounded-xl mt-3" style="max-width:250px;max-height:180px;object-fit:contain">
-              </div>
-              <div>
-                <label for="gallery-order" class="block text-sm font-semibold mb-1">Susunan</label>
-                <input id="gallery-order" type="number" min="0" max="9999" value="0" required class="border rounded-xl px-4 py-2">
-              </div>
-              <label class="flex items-center gap-2"><input id="gallery-active" type="checkbox" checked> Paparkan gambar</label>
-              <div class="flex flex-wrap gap-2">
-                <button id="gallery-save" type="submit" class="bg-blue-600 text-white px-4 py-2 rounded-xl">Simpan gambar</button>
-                <button id="gallery-cancel" type="button" class="bg-gray-200 text-gray-700 px-4 py-2 rounded-xl">Kosongkan / Batal edit</button>
-                <button id="gallery-refresh" type="button" class="bg-gray-200 text-gray-700 px-4 py-2 rounded-xl">Muat semula</button>
-              </div>
-            </form>
-          </div>
-          <div id="admin-gallery-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
-        </section>
-      </div>
-      <!-- /admin-panels -->
+/* Footer kekal di luar kawasan menu yang boleh diskrol. */
+.admin-sidebar-footer {
+  --repo-background: linear-gradient(135deg, #eff6ff, #e2e8f0);
+  --repo-border: #cbd5e1;
+  --repo-text: #0f172a;
+  --repo-muted: #475569;
+  --repo-icon-background: #fff;
+  --repo-accent: #2563eb;
+  flex: 0 0 auto;
+  padding-top: 14px;
+  margin-top: 12px;
+  border-top: 1px solid #e2e8f0;
+  background: transparent;
+}
 
-    </main>
-  </div>
+.admin-sidebar-footer .admin-repo-cta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 68px;
+  padding: 12px;
+  border: 1px solid var(--repo-border);
+  border-radius: 16px;
+  background: var(--repo-background);
+  color: var(--repo-text);
+  text-decoration: none;
+  box-shadow: 0 5px 14px rgba(15, 23, 42, .18);
+  transition: border-color .2s, box-shadow .2s;
+}
 
-  <!-- 📌 ADMIN MODULE (Menggantikan script.js) 📌 -->
-  <script type="module" src="js/hook/admin-main.js"></script>
+.admin-repo-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--repo-icon-background);
+  color: var(--repo-text);
+  font-size: 26px;
+}
 
-  <!-- 📌 ADMIN LEGACY SCRIPTS (Kekal defer) 📌 -->
-  <script src="js/firebase-config.js" defer></script>
-  <script src="js/auth-client.js" defer></script>
-  <script src="js/booking-firebase.js" defer></script>
-  <script src="js/booking-ui.js" defer></script>
-  <script src="js/services-firebase.js" defer></script>
-  <script src="js/admin-i18n.js" defer></script>
-  <script src="js/gallery-admin.js" defer></script>
-  <script src="js/shop-hours.js" defer></script>
-  <script src="js/phones.js" defer></script>
-  <script src="js/phone-videos-admin.js" defer></script>
-  <script src="js/notification-image-admin.js" defer></script>
-  <script src="js/admin-content-ai.js" defer></script>
-  <script src="js/admin-notifications.js" defer></script>
-  <script src="js/phones-admin.js" defer></script>
-  <script src="js/ai-chatbot.js" defer></script>
-  <script src="js/admin-response-ai.js" defer></script>
-  <script src="js/admin-dashboard.js" defer></script>
-</body>
-</html>
+.admin-repo-text { flex: 1; min-width: 0; }
+.admin-repo-title { display: block; font-size: 14px; font-weight: 700; color: var(--repo-text); }
+.admin-repo-name {
+  display: block;
+  margin-top: 3px;
+  color: var(--repo-muted);
+  font-size: 10px;
+  overflow-wrap: anywhere;
+}
+.admin-repo-arrow { flex-shrink: 0; font-size: 14px; color: var(--repo-accent); }
+.admin-sidebar-footer .admin-repo-cta:hover {
+  border-color: #60a5fa;
+  box-shadow: 0 5px 18px rgba(37, 99, 235, .3);
+}
+.admin-sidebar-footer .admin-repo-cta:focus-visible {
+  outline: 3px solid #60a5fa;
+  outline-offset: 3px;
+}
+html[data-theme="dark"] .admin-sidebar-footer {
+  --repo-background: linear-gradient(135deg, #0f172a, #334155);
+  --repo-border: #64748b;
+  --repo-text: #f8fafc;
+  --repo-muted: #cbd5e1;
+  --repo-icon-background: #374151;
+  --repo-accent: #93c5fd;
+  border-color: #475569;
+  /* Atasi latar footer global tanpa menjejaskan footer laman utama. */
+  background: transparent !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .admin-sidebar-footer .admin-repo-cta { transition: none; }
+}
+
+.admin-sidebar-heading {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.admin-sidebar-heading h2 {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.admin-sidebar-heading p {
+  margin-top: 4px;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.admin-sidebar-language {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 14px 16px;
+  margin: 20px 0;
+  border: 1px solid #bfdbfe;
+  border-radius: 12px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.admin-sidebar-language i:last-child {
+  margin-left: auto;
+}
+
+.admin-sidebar-language:hover {
+  background: #dbeafe;
+}
+
+html:not([data-theme="dark"]) .admin-sidebar-language:active,
+html:not([data-theme="dark"]) .admin-sidebar-language:focus-visible {
+  background: #2563eb;
+  border-color: #2563eb;
+  color: #fff;
+}
+
+.admin-sidebar-theme {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 50px;
+  margin: -8px 0 20px;
+  padding: 14px 16px;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  background: #f8fafc;
+  color: #334155;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.admin-sidebar-theme:hover { background: #e2e8f0; }
+.admin-sidebar-theme .fa-moon { color: #6366f1; }
+.admin-sidebar-theme .fa-sun { color: #fbbf24; }
+.admin-theme-switch {
+  position: relative;
+  margin-left: auto;
+  width: 36px;
+  height: 20px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: #94a3b8;
+}
+.admin-theme-switch::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 14px;
+  height: 14px;
+  background: white;
+  border-radius: 50%;
+}
+.admin-sidebar-theme[aria-pressed="true"] .admin-theme-switch { background: #2563eb; }
+.admin-sidebar-theme[aria-pressed="true"] .admin-theme-switch::after { left: 19px; }
+html[data-theme="dark"] .admin-sidebar-theme {
+  background: #374151;
+  border-color: #4b5563;
+  color: #f9fafb;
+}
+html[data-theme="dark"] .admin-sidebar-theme:hover { background: #475569; }
+html[data-theme="dark"] #admin-tab-nav { background: transparent !important; }
+
+.admin-sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.admin-sidebar .admin-tab-btn {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 50px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  text-align: left;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.admin-sidebar .admin-tab-btn i {
+  width: 22px;
+  text-align: center;
+}
+
+.admin-sidebar .admin-tab-btn[aria-current="page"] {
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+}
+
+.admin-sidebar button:focus-visible,
+.admin-menu-toggle:focus-visible {
+  outline: 3px solid #60a5fa;
+  outline-offset: 3px;
+}
+
+html[data-theme="dark"] .admin-sidebar {
+  background: #1f2937;
+  color: #f9fafb;
+}
+
+html[data-theme="dark"] .admin-sidebar-heading {
+  border-color: #374151;
+}
+
+html[data-theme="dark"] .admin-sidebar-heading p {
+  color: #cbd5e1;
+}
+
+html[data-theme="dark"] .admin-sidebar-language {
+  background: #374151;
+  border-color: #4b5563;
+  color: #d1d5db;
+  transition: background 0.2s, border-color 0.2s, color 0.2s;
+}
+
+html[data-theme="dark"] .admin-sidebar-language:hover {
+  background: #475569;
+}
+
+html[data-theme="dark"] .admin-sidebar-language:active,
+html[data-theme="dark"] .admin-sidebar-language:focus-visible {
+  background: #2563eb;
+  border-color: #2563eb;
+  color: #fff;
+}
+
+@media (max-width: 480px) {
+  #admin-header h1 { font-size: 16px; }
+  #admin-header img { display: none; }
+  #logout-btn { padding: 10px 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-sidebar,
+  .admin-sidebar button {
+    transition: none;
+  }
+}
+
+/* ===== STATUS BADGES ===== */
+.status-pending {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.status-confirmed {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.status-rejected {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+/* ===== ACTION BUTTONS ===== */
+.btn-action {
+  transition: all 0.2s;
+}
+
+.btn-action:active {
+  transform: scale(0.95);
+}
+
+.btn-action:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ===== ADMIN TAB BUTTONS ===== */
+.admin-tab-btn {
+  transition: all 0.3s ease;
+  cursor: pointer;
+  border: none;
+}
+
+.admin-tab-btn:hover {
+  transform: translateY(-1px);
+}
+
+/* ===== ADMIN FILTER BUTTONS ===== */
+.filter-admin-btn {
+  transition: all 0.3s ease;
+  cursor: pointer;
+  border: none;
+}
+
+.filter-admin-btn.active {
+  background: #2563eb !important;
+  color: white !important;
+}
+
+.filter-admin-btn:hover:not(.active) {
+  background: #e5e7eb !important;
+}
+
+/* ===== BOOKING CARD IN ADMIN ===== */
+.admin-booking-card {
+  transition: all 0.3s ease;
+}
+
+.admin-booking-card:hover {
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+}
+
+/* ===== SERVICE CARD IN ADMIN ===== */
+.admin-service-card {
+  transition: all 0.3s ease;
+}
+
+.admin-service-card:hover {
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+}
+
+/* ===== BOOKING DELETE BUTTON (DARK MODE) ===== */
+html[data-theme="dark"] .delete-booking-btn {
+  background-color: #dc2626 !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="dark"] .delete-booking-btn:hover {
+  background-color: #b91c1c !important;
+}
+
+html[data-theme="dark"] .delete-booking-btn i {
+  color: #ffffff !important;
+}
+
+/* ===== DARK MODE - HEADER KEKAL WARNA TEMA CERAH ===== */
+html[data-theme="dark"] #admin-header {
+  background: linear-gradient(to right, #1d4ed8, #1e3a8a) !important;
+  color: #ffffff;
+}
+
+html[data-theme="dark"] #admin-header img {
+  background-color: #ffffff !important;
+}
+
+/* ===== DARK MODE - ADMIN PANEL ===== */
+html[data-theme="dark"] body:has(#admin-dashboard) {
+  background-color: #111827 !important;
+}
+
+html[data-theme="dark"] .admin-card {
+  background: #1f2937 !important;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+}
+
+html[data-theme="dark"] .admin-card h1,
+html[data-theme="dark"] .admin-card h2,
+html[data-theme="dark"] .admin-card h3,
+html[data-theme="dark"] .admin-card label {
+  color: #f9fafb !important;
+}
+
+html[data-theme="dark"] .admin-card p:not([id^="stat-"]) {
+  color: #d1d5db !important;
+}
+
+html[data-theme="dark"] #stat-total {
+  background: none !important;
+  -webkit-text-fill-color: #60a5fa !important;
+  color: #60a5fa !important;
+}
+html[data-theme="dark"] #stat-pending { color: #fbbf24 !important; }
+html[data-theme="dark"] #stat-confirmed { color: #34d399 !important; }
+html[data-theme="dark"] #stat-rejected { color: #f87171 !important; }
+html[data-theme="dark"] .admin-card .border-t { border-color: #374151 !important; }
+html[data-theme="dark"] .admin-card button.bg-gray-200 {
+  background-color: #374151 !important;
+  color: #f9fafb !important;
+}
+html[data-theme="dark"] .admin-card button.bg-gray-200:hover:not(.active) {
+  background-color: #4b5563 !important;
+}
+
+html[data-theme="dark"] .admin-card input,
+html[data-theme="dark"] .admin-card textarea,
+html[data-theme="dark"] .admin-card select {
+  background-color: #374151 !important;
+  border-color: #4b5563 !important;
+  color: #f9fafb !important;
+}
+
+html[data-theme="dark"] .admin-card input::placeholder,
+html[data-theme="dark"] .admin-card textarea::placeholder {
+  color: #9ca3af !important;
+}
+
+html[data-theme="dark"] .admin-tab-btn {
+  background: #374151 !important;
+  color: #d1d5db !important;
+}
+
+html[data-theme="dark"] .admin-tab-btn.active,
+html[data-theme="dark"] .admin-tab-btn[class*="bg-blue"] {
+  background: #2563eb !important;
+  color: white !important;
+}
+
+html[data-theme="dark"] .filter-admin-btn {
+  background: #374151 !important;
+  color: #d1d5db !important;
+}
+
+html[data-theme="dark"] .filter-admin-btn.active {
+  background: #2563eb !important;
+  color: white !important;
+}
+
+html[data-theme="dark"] .status-pending {
+  background: rgba(251, 191, 36, 0.2) !important;
+  color: #fbbf24 !important;
+}
+
+html[data-theme="dark"] .status-confirmed {
+  background: rgba(52, 211, 153, 0.2) !important;
+  color: #34d399 !important;
+}
+
+html[data-theme="dark"] .status-rejected {
+  background: rgba(248, 113, 113, 0.2) !important;
+  color: #f87171 !important;
+}
+
+.admin-response-ai button:disabled,
+.admin-response-ai select:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.admin-response-ai button:focus-visible,
+.admin-response-ai select:focus-visible {
+  outline: 2px solid #60a5fa;
+  outline-offset: 3px;
+}
+
+@media (max-width: 480px) {
+  .admin-response-ai label,
+  .admin-response-ai button {
+    flex-basis: 100%;
+    width: 100%;
+  }
+}
