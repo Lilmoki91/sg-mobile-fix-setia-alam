@@ -3,7 +3,13 @@
   'use strict';
   const adminPage = !!document.getElementById('admin-dashboard');
   let current = null, sdk, auth, googleAuth, widget, siteKey, timer, deleting = false, loginFlow = false;
-  let generation = 0;
+  let generation = 0, loginStarting = false;
+  function updateLoginButton() {
+    const button = el('google');
+    if (!button) return;
+    button.disabled = loginStarting || loginFlow || logoutPending;
+    button.setAttribute('aria-busy', String(loginStarting || loginFlow));
+  }
   const logoutKey = 'sgm-logout-pending-' + (adminPage ? 'admin' : 'pelanggan');
   let logoutPending = false, logoutPromise = null;
   try { logoutPending = localStorage.getItem(logoutKey) === '1'; } catch (_) {}
@@ -23,7 +29,7 @@
       target.after(button);
     }
     if (button) { button.hidden = !failed; button.disabled = busy; }
-    if (el('google')) el('google').disabled = logoutPending;
+    updateLoginButton();
     if (el('retry')) el('retry').hidden = true;
   }
   const channel = 'BroadcastChannel' in window ? new BroadcastChannel('sgm-auth-events') : null;
@@ -101,6 +107,7 @@
     }
     if (widget !== undefined && window.turnstile) { window.turnstile.remove(widget); widget = undefined; }
     deleting = false; loginFlow = false;
+    updateLoginButton();
     window.cachedBookings = []; window.cachedBookingsReady = false;
     document.getElementById('booking-list')?.replaceChildren();
     document.getElementById('booking-form')?.reset();
@@ -250,11 +257,16 @@
     return (await sdk.signInWithPopup(googleAuth, provider)).user;
   }
   async function challenge(user, action) {
+    const challengeVersion = generation;
     await loadTurnstile();
+    if (challengeVersion !== generation || logoutPending) return;
+    let verifying = false;
     if (widget !== undefined) window.turnstile.remove(widget);
     widget = window.turnstile.render(el('turnstile'), {
       sitekey: siteKey, action,
       callback: async captchaToken => {
+        if (verifying || challengeVersion !== generation || logoutPending) return;
+        verifying = true;
         const version = generation;
         message(action === 'login' ? 'Mengesahkan akses…' : 'Memadam akaun…');
         try {
@@ -262,7 +274,11 @@
           const data = await api(action === 'login' ? 'login' : 'delete-account', { idToken, captchaToken });
           if (version !== generation) return;
           if (action === 'login') {
-            await accept(data); loginFlow = false; await sdk.signOut(googleAuth);
+            await accept(data);
+            loginFlow = false;
+            updateLoginButton();
+            if (widget !== undefined) { window.turnstile.remove(widget); widget = undefined; }
+            sdk.signOut(googleAuth).catch(() => {});
           } else {
             lock(); await clearBrowser(); channel?.postMessage({ type: 'logout', role: 'pelanggan' });
             try { localStorage.setItem('sgm-logout-event', JSON.stringify({ role: 'pelanggan', nonce: crypto.randomUUID() })); } catch (_) {}
@@ -270,11 +286,23 @@
             location.reload();
           }
         } catch (error) {
-          message(error.message); if (widget !== undefined) window.turnstile.reset(widget);
-        }
+          if (version !== generation) return;
+          message(error.message);
+          if (action === 'login') {
+            if (widget !== undefined) { window.turnstile.remove(widget); widget = undefined; }
+            loginFlow = false;
+            updateLoginButton();
+          } else if (widget !== undefined) {
+            window.turnstile.reset(widget);
+          }
+        } finally { verifying = false; }
       },
-      'error-callback': () => { message('CAPTCHA gagal. Cuba lagi.'); },
-      'expired-callback': () => { message('CAPTCHA tamat. Sila sahkan semula.'); }
+      'error-callback': () => { message('CAPTCHA gagal. Pengesahan akan dicuba semula.'); },
+      'expired-callback': () => { message('CAPTCHA tamat. Sila sahkan semula.'); },
+      'timeout-callback': () => {
+        message('CAPTCHA tamat masa. Sila lengkapkan pengesahan semula.');
+        if (!verifying && challengeVersion === generation && widget !== undefined) window.turnstile.reset(widget);
+      }
     });
   }
   const ready = restore();
@@ -299,10 +327,27 @@
     refresh: restore
   };
   el('google')?.addEventListener('click', async () => {
-    const button = el('google'); button.disabled = true; message('');
-    try { await ready; loginFlow = true; const user = await googleLogin(); message('Login Google berjaya. Sila lengkapkan CAPTCHA.'); await challenge(user, 'login'); }
-    catch (error) { loginFlow = false; message(error.message); }
-    finally { button.disabled = false; }
+    if (loginStarting || loginFlow || logoutPending) return;
+    loginStarting = true;
+    updateLoginButton();
+    message('');
+    try {
+      await ready;
+      if (restoring) await restoring;
+      clearTimeout(retryTimer);
+      loginFlow = true;
+      updateLoginButton();
+      const user = await googleLogin();
+      message('Login Google berjaya. Sila lengkapkan CAPTCHA.');
+      await challenge(user, 'login');
+    } catch (error) {
+      loginFlow = false;
+      message(error.message);
+    } finally {
+      // Rendering CAPTCHA is not the end of login; its callback releases the button.
+      loginStarting = false;
+      updateLoginButton();
+    }
   });
   document.getElementById('customer-logout')?.addEventListener('click', () => logout().catch(() => {}));
   function requestDeletion() {
