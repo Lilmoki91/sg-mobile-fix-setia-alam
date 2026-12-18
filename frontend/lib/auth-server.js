@@ -30,6 +30,8 @@ export async function rest(env, path, method = 'GET', data) {
       method, headers: { Authorization: 'Bearer ' + accessToken, 'Content-Type': 'application/json' }, ...(data ? { body: JSON.stringify(data) } : {}), signal: AbortSignal.timeout(20000)
     });
     if (r.status === 404 && ['GET', 'DELETE'].includes(method)) return null;
+    // A successful DELETE may have an empty response body.
+    if (r.ok && method === 'DELETE') return null;
     result = await r.json();
   } catch (error) {
     console.error('Auth Firestore transport:', method, path.startsWith(':') ? path : path.split('/')[0], error.name);
@@ -57,10 +59,20 @@ export function cookie(role, raw = '', age = 0) {
   const expires = new Date(seconds > 0 ? Date.now() + seconds * 1000 : 0).toUTCString();
   return `${cookieNames[role]}=${raw}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${seconds}; Expires=${expires}`;
 }
-export async function session(request, env, role = 'pelanggan') {
+async function sessionId(request, role) {
   const raw = (request.headers.get('Cookie') || '').split(';').map(x => x.trim()).find(x => x.startsWith(cookieNames[role] + '='))?.split('=')[1];
-  if (!/^[a-f0-9]{64}$/.test(raw || '')) return null;
-  const sid = await hash(raw), doc = await rest(env, 'authSessions/' + sid), s = fields(doc);
+  return /^[a-f0-9]{64}$/.test(raw || '') ? hash(raw) : null;
+}
+export async function revokeCurrentSession(request, env, role) {
+  const sid = await sessionId(request, role);
+  // Delete only the session identified by this role's secret cookie. No UID query
+  // or session read is needed; retrying a deletion is safe if it already committed.
+  if (sid) await rest(env, 'authSessions/' + sid, 'DELETE');
+}
+export async function session(request, env, role = 'pelanggan') {
+  const sid = await sessionId(request, role);
+  if (!sid) return null;
+  const doc = await rest(env, 'authSessions/' + sid), s = fields(doc);
   if (!doc || s.role !== role || !s.uid || s.revoked !== false || !Number.isFinite(Date.parse(s.expiresAt)) || Date.parse(s.expiresAt) <= Date.now()) return null;
   return { ...s, sid };
 }
