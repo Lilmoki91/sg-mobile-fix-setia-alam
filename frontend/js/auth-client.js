@@ -55,8 +55,11 @@
       let result;
       try { result = JSON.parse(raw); } catch (_) {}
       if (!response.ok || !result || typeof result !== 'object') {
-        const text = typeof result?.error === 'string' ? result.error
-          : 'Respons API tidak sah. Semak deployment Pages Functions atau sekatan Cloudflare.';
+        const endpoint = '/api/auth/' + path;
+        const text = response.status === 404
+          ? `API login tidak dijumpai (${endpoint}). Pentadbir perlu menyemak deployment Pages Functions dan laluan Cloudflare; mencuba login Google semula tidak membaiki ralat ini.`
+          : typeof result?.error === 'string' ? result.error
+          : `Respons API tidak sah (${endpoint}). Semak deployment Pages Functions atau sekatan Cloudflare.`;
         const referenceId = typeof result?.requestId === 'string' ? result.requestId : response.headers.get('CF-Ray');
         const reference = referenceId ? ` Rujukan: ${referenceId}.` : '';
         const e = new Error(`${text} (HTTP ${response.status}).${reference}`);
@@ -131,15 +134,16 @@
     if (retryButton()) retryButton().hidden = true;
     restoring = (async () => {
       try {
-        await initialize();
-        if (version !== generation) return current;
+        // Diagnose the backend before loading Firebase; a 404 is not an SDK/login failure.
         const data = await api(adminPage ? 'admin-session' : 'session');
+        if (version !== generation) return current;
+        await initialize();
         // Keep the same attempt ID through Firebase sign-in so its errors reach this catch.
         if (version === generation) { await accept(data, version); retries = 0; }
       } catch (error) {
         if (version === generation) {
-          // Only 401/403 mean the session is really invalid; everything else is a transient problem
-          // (the HttpOnly cookie is still on the device), so offer a retry instead of getting stuck.
+          // Only 401/403 invalidate the session. Other errors keep the cookie intact;
+          // a missing endpoint needs deployment repair, not repeated automatic retries.
           const invalid = error.status === 401 || error.status === 403;
           if (!invalid && current) return current; // already signed in; a brief network drop must not log the user out
           lock();
@@ -148,7 +152,9 @@
           message(error.status === 401 ? 'Sila login untuk meneruskan.' : error.message);
           if (!invalid && !adminPage) {
             if (retryButton()) retryButton().hidden = false;
-            if (retries < 3) { retries++; retryTimer = setTimeout(() => restore(), 3000 * retries); }
+            if ((error.status === 0 || error.status >= 500) && retries < 3) {
+              retries++; retryTimer = setTimeout(() => restore(), 3000 * retries);
+            }
           }
         }
       }
