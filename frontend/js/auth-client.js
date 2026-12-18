@@ -57,7 +57,8 @@
       if (!response.ok || !result || typeof result !== 'object') {
         const text = typeof result?.error === 'string' ? result.error
           : 'Respons API tidak sah. Semak deployment Pages Functions atau sekatan Cloudflare.';
-        const reference = typeof result?.requestId === 'string' ? ` Rujukan: ${result.requestId}.` : '';
+        const referenceId = typeof result?.requestId === 'string' ? result.requestId : response.headers.get('CF-Ray');
+        const reference = referenceId ? ` Rujukan: ${referenceId}.` : '';
         const e = new Error(`${text} (HTTP ${response.status}).${reference}`);
         // Preserve 5xx status even when Cloudflare returns an HTML error page.
         e.status = response.ok ? 502 : response.status;
@@ -187,8 +188,8 @@
       let error;
       for (let attempt = 0; attempt < 2; attempt++) {
         try {
-          // Revoking sessions involves multiple sequential database requests.
-          const result = await api(adminPage ? 'admin-logout' : 'logout', {}, 90000);
+          // One session deletion, plus an OAuth token request if needed.
+          const result = await api(adminPage ? 'admin-logout' : 'logout', {}, 45000);
           if (result.success !== true) {
             const e = new Error('Server tidak mengesahkan logout.'); e.status = 502; throw e;
           }
@@ -205,7 +206,8 @@
       await cleanup;
       if (error) {
         logoutUI(false, true);
-        message('Logout belum disahkan oleh server. Akses laman dikunci. ' + error.message + ' Tekan “Cuba logout semula”.');
+        const detail = error.status === 0 ? 'Permintaan logout terputus atau tamat masa. Semak sambungan internet.' : error.message;
+        message('Logout belum disahkan oleh server. Akses laman dikunci. ' + detail + ' Tekan “Cuba logout semula”.');
         throw error;
       }
       setLogoutPending(false);
