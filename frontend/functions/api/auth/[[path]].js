@@ -1,7 +1,7 @@
 // functions/api/auth/[[path]].js
 // code sistem backend login logout firebase
 
-import { DAY, fail, json, origin, body, hash, equal, str, stamp, docName, rest, fields, commit, session, cookie, captcha, googleIdentity, customToken, issue, revoke, queryOwned } from '../../../lib/auth-server.js';
+import { DAY, fail, json, origin, body, hash, equal, str, stamp, docName, rest, fields, commit, session, cookie, captcha, googleIdentity, customToken, issue, revoke, revokeCurrentSession, queryOwned } from '../../../lib/auth-server.js';
 import { token as serviceToken } from '../../../lib/phones-store.js';
 import { ensureProfile } from '../../../lib/profile-store.js';
 
@@ -38,10 +38,8 @@ export async function onRequest({ request, env }) {
       return json(await responseSession(env, s, profile));
     }
     if (['logout', 'admin-logout'].includes(route) && request.method === 'POST') {
-      stage = 'logout-session';
-      const s = await session(request, env, role);
-      stage = 'logout-revoke';
-      if (s) await revoke(env, s.uid, role);
+      stage = 'logout-delete-session';
+      await revokeCurrentSession(request, env, role);
       return json({ success: true }, 200, { 'Set-Cookie': cookie(role), 'Clear-Site-Data': '"cache"' });
     }
     if (route === 'login' && request.method === 'POST') {
@@ -102,5 +100,4 @@ export async function onRequest({ request, env }) {
     return json({ error: e.status ? e.message : 'Ralat backend. Semak log Cloudflare.', requestId }, e.status || 500);
   }
 }
-
-      
+          
