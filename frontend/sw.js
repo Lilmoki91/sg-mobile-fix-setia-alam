@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sg-mobile-fix-V28';
+const CACHE_NAME = 'sg-mobile-fix-V29';
 
 // Hanya aset awam. Jangan cache shell login, respons API atau data pengguna.
 const urlsToCache = [
