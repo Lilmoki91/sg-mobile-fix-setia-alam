@@ -174,7 +174,13 @@
     if (sdk) tasks.push(...[auth, googleAuth].filter(Boolean).map(instance =>
       withTimeout(Promise.resolve().then(() => sdk.signOut(instance)), 5000, NETWORK_MESSAGE)));
     await Promise.allSettled(tasks);
-    // HTTP cache is cleared by Clear-Site-Data where supported.
+    // The HTTP cache needs no clearing: HTML and API responses are served no-store.
+  }
+  // The logout response can be lost or stalled after the server already deleted the session.
+  // Only a 401 from the session endpoint proves that the session is gone.
+  async function sessionGone() {
+    try { await api(adminPage ? 'admin-session' : 'session'); return false; }
+    catch (e) { return e.status === 401; }
   }
   function logout(broadcast = true) {
     if (logoutPromise) return logoutPromise;
@@ -197,6 +203,7 @@
         } catch (e) {
           error = e;
           if (e.status !== 0 && !(e.status >= 500)) break;
+          if (await sessionGone()) { error = null; break; }
           if (attempt === 0) {
             message('Sambungan terganggu. Mencuba logout semula…');
             await new Promise(resolve => setTimeout(resolve, 2000));
