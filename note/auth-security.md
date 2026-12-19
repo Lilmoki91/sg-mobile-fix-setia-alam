@@ -38,6 +38,19 @@ Tetapkan environment variables / secrets Cloudflare:
 7. Konfigurasi Cloudinary/produk sedia ada masih diperlukan untuk galeri dan jualan telefon. Sesi password galeri lama sengaja tidak lagi memberi kuasa admin; gunakan login admin utama.
 8. Pilihan: aktifkan Firestore TTL pada `authSessions.expiresAt` untuk membersihkan sesi lama. TTL bukan penguatkuasaan expiry; rules/server tetap menyekat tepat pada deadline.
 
+## Diagnosis login HTTP 404
+
+Ralat `Endpoint tidak dijumpai.` terdapat dalam handler galeri dalam workspace ini, manakala handler auth mempunyai mesej khusus API login. Jika mesej galeri muncul ketika semakan sesi, semak respons sebenar: deployment lama, Worker atau rewrite mungkin mengendalikan URL yang salah. ID `CF-Ray` ialah rujukan permintaan untuk log Cloudflare, bukan bukti punca ralat.
+
+- Di Network pelayar, semak URL, status dan respons permintaan `/api/auth/session` pada domain laman yang sama. Tanpa cookie, handler auth semasa sepatutnya memulangkan JSON `{"authenticated":false}` dengan HTTP **401**, bukan 404 atau HTML laman utama.
+- `/api/auth/config` sepatutnya memberikan JSON `siteKey`, atau HTTP **503** dengan mesej konfigurasi jika `TURNSTILE_SITE_KEY` belum ditetapkan. Jangan berkongsi cookie, token atau secrets ketika menghantar diagnostik.
+- Pastikan deployment aktif menyertakan `functions/api/auth/[[path]].js` bersama folder `lib/`, bukan hanya fail HTML/CSS/JS statik. Gunakan aliran deployment yang menyokong Pages Functions; muat naik aset statik sahaja tidak menyediakan API ini.
+- Dalam Cloudflare, semak Worker routes, Redirect/Rewrite Rules dan sebarang `_worker.js` dalam artifak deployment yang mungkin mengambil alih `/api/*`. Jika menggunakan `_routes.json` pada deployment, pastikan `/api/*` tidak dikecualikan. Fail `_worker.js` dan `_routes.json` tidak terdapat dalam workspace semasa.
+- Bandingkan respons domain tersuai (jika ada) dengan domain Pages projek. Jika hanya domain tersuai bermasalah, semak penghalaan domain tersebut. Jika kedua-duanya bermasalah, semak artifak dan log deployment Functions.
+- Frontend kini menunjukkan endpoint gagal dan tidak mengulang 404 secara automatik. Butang cuba semula masih tersedia selepas pembaikan deployment. Cookie sesi tidak dipadam dan pengesahan tidak dipintas.
+
+Perubahan kod tidak boleh membaiki konfigurasi Cloudflare atau deployment aktif secara automatik. Sahkan endpoint selepas deployment; pratonton HTML editor tidak mempunyai runtime Pages Functions.
+
 ## Data lama
 
 Booking sedia ada yang tiada `ownerUid` hanya boleh dilihat admin selepas rules diterbitkan. Admin perlu memadankan rekod lama dengan UID yang benar secara manual; **jangan** memberi pemilikan berdasarkan email/nama yang dibekalkan pelanggan. Import admin boleh menyimpan ownerUid daripada backup yang dipercayai.
@@ -48,7 +61,7 @@ Booking sedia ada yang tiada `ownerUid` hanya boleh dilihat admin selepas rules 
 
 Logout membatalkan semua sesi peranan/UID tersebut, memadam cookie backend, sign out kedua-dua Firebase app, mengosongkan cache CacheStorage/localStorage/sessionStorage serta cache booking dan sejarah chatbot. Reload selepas logout berjaya turut membuang cache Firestore dalam memori SDK. BroadcastChannel + storage event menyegerakkan logout di tab; permintaan baharu juga ditolak oleh rules walaupun tab menerima event lambat. Timer UI ialah bantuan sahaja; masa browser yang diubah tidak boleh memanjangkan akses backend.
 
-Header `Clear-Site-Data: "cache"` digunakan jika browser menyokongnya. JavaScript tidak boleh menjamin pemadaman keseluruhan HTTP cache pada semua browser atau salinan data yang sudah dimuat turun/disalin pengguna. API dan shell diberi `Cache-Control: no-store`. `sw.js` tidak menyimpan navigasi HTML, `/api/*`, data pengguna, token atau respons Firebase; sesi sentiasa disemak terus pada pelayan. Versi cache baharu membuang cache aplikasi lama termasuk respons API yang mungkin tersimpan sebelum ini.
+Header `Clear-Site-Data: "cache"` tidak lagi dihantar: Chrome menahan respons sehingga pembersihan selesai, lalu logout tamat masa. HTML dan API sudah `no-store`. JavaScript tidak boleh menjamin pemadaman keseluruhan HTTP cache pada semua browser atau salinan data yang sudah dimuat turun/disalin pengguna. API dan shell diberi `Cache-Control: no-store`. `sw.js` tidak menyimpan navigasi HTML, `/api/*`, data pengguna, token atau respons Firebase; sesi sentiasa disemak terus pada pelayan. Versi cache baharu membuang cache aplikasi lama termasuk respons API yang mungkin tersimpan sebelum ini.
 
 Padam akaun memerlukan Google login semula (akaun sama, auth_time maksimum 5 minit) + CAPTCHA baharu dengan action `delete_account`. Backend menandakan profil `deleting`, menyekat penulisan booking, memadam booking milik UID, akaun Firebase Auth, profil dan sesi. Ini bukan transaksi merentas Firestore dan Firebase Auth. **Jika operasi terganggu**, data mungkin sudah dipadam sebahagian: akaun kekal dikunci dengan `deleting` untuk mengelakkan akses semula. Admin mesti melengkapkan pembersihan melalui Firebase Console/log backend; jangan membuang flag begitu sahaja. Penanda minimum `authDeletions/{uid}` (masa mula, tanpa nama/email/telefon) dikekalkan sebagai tombstone keselamatan untuk menyekat sesi/login serentak daripada menghidupkan UID lama semula. Ia tidak boleh dibaca/ditulis pelanggan. Pengguna boleh mendaftar semula selepas pemadaman selesai melalui Google login baharu yang menghasilkan UID baharu.
 
