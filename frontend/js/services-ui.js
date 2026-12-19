@@ -203,7 +203,11 @@
     const gradient = getGradientClass(service.type);
     const icon = getIconClass(service.type);
     const price = formatPrice(service.price);
-    const whatsAppMsg = encodeURIComponent(whatsapp);
+    // Buang emoji daripada mesej CTA, termasuk mesej admin dan terjemahan.
+    const cleanWhatsapp = whatsapp
+      .replace(/(?:\p{Regional_Indicator}{2}|[#*0-9]\uFE0F?\u20E3|\p{Extended_Pictographic}(?:\uFE0F|\p{Emoji_Modifier})?(?:\u200D\p{Extended_Pictographic}(?:\uFE0F|\p{Emoji_Modifier})?)*|\p{Emoji_Modifier})/gu, '')
+      .trim();
+    const whatsAppMsg = encodeURIComponent(cleanWhatsapp);
     const whatsappHref = `https://wa.me/60122626434?text=${whatsAppMsg}`;
     const whatsappId = `whatsapp-service-${index}`;
     
