@@ -69,7 +69,6 @@ export function initLightboxControls() {
   const minus = document.getElementById('lightbox-zoom-out');
   const plus = document.getElementById('lightbox-zoom-in');
   const reset = document.getElementById('lightbox-zoom-reset');
-  const fs = document.getElementById('lightbox-fs');
   const hint = document.getElementById('lightbox-hint');
   if (!modal || !viewport || !img || modal.dataset.initialized) return;
   modal.dataset.initialized = 'true';
@@ -133,21 +132,7 @@ export function initLightboxControls() {
   document.getElementById('lightbox-close').addEventListener('click', () => modal.close());
   modal.addEventListener('close', () => {
     pointers.clear(); loaded = false; img.removeAttribute('src');
-    if (document.fullscreenElement === modal) document.exitFullscreen().catch(() => {});
     if (opener?.isConnected) opener.focus({ preventScroll: true });
-  });
-  fs.disabled = !modal.requestFullscreen || !document.fullscreenEnabled;
-  fs.addEventListener('click', async () => {
-    try {
-      if (document.fullscreenElement === modal) await document.exitFullscreen();
-      else await modal.requestFullscreen();
-    } catch {
-      hint.textContent = english() ? 'Fullscreen is not available in this browser.' : 'Skrin penuh tidak tersedia dalam pelayar ini.';
-    }
-  });
-  document.addEventListener('fullscreenchange', () => {
-    fs.setAttribute('aria-pressed', String(document.fullscreenElement === modal));
-    fit();
   });
   modal.addEventListener('keydown', event => {
     if (event.key === '+' || event.key === '=') { event.preventDefault(); setZoom(zoom + .5); }
