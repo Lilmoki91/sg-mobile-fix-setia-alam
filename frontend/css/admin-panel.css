@@ -11,6 +11,23 @@ body:has(#admin-dashboard) .floating {
   display: none !important;
 }
 
+/* Admin tiada navigasi bawah; jangan simpan ruang 64px laman pelanggan. */
+body:has(#admin-dashboard) {
+  padding-bottom: 0;
+}
+
+#admin-main {
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+}
+
+#admin-panels > :not(.hidden) > .admin-card:last-child {
+  margin-bottom: 0;
+}
+
+#admin-panels .phone-card > .phone-actions:last-child {
+  margin-bottom: 0;
+}
+
 /* ===== JUALAN TELEFON: GRID TANPA SKROL MENDATAR ===== */
 #admin-phones-panel,
 #admin-phones-panel * {
@@ -310,7 +327,7 @@ body.admin-menu-open {
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  padding: max(24px, env(safe-area-inset-top)) 18px max(24px, env(safe-area-inset-bottom));
+  padding: max(24px, env(safe-area-inset-top)) 18px max(12px, env(safe-area-inset-bottom));
   overflow: hidden;
   background: #fff;
   color: #1e293b;
@@ -344,8 +361,8 @@ body.admin-menu-open {
   --repo-icon-background: #fff;
   --repo-accent: #2563eb;
   flex: 0 0 auto;
-  padding-top: 14px;
-  margin-top: 12px;
+  padding-top: 8px;
+  margin-top: 8px;
   border-top: 1px solid #e2e8f0;
   background: transparent;
 }
@@ -416,7 +433,7 @@ html[data-theme="dark"] .admin-sidebar-footer {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding-bottom: 24px;
+  padding-bottom: 16px;
   border-bottom: 1px solid #e2e8f0;
 }
 
@@ -437,7 +454,7 @@ html[data-theme="dark"] .admin-sidebar-footer {
   gap: 14px;
   width: 100%;
   padding: 14px 16px;
-  margin: 20px 0;
+  margin: 12px 0;
   border: 1px solid #bfdbfe;
   border-radius: 12px;
   background: #eff6ff;
@@ -467,7 +484,7 @@ html:not([data-theme="dark"]) .admin-sidebar-language:focus-visible {
   gap: 14px;
   width: 100%;
   min-height: 50px;
-  margin: -8px 0 20px;
+  margin: -4px 0 12px;
   padding: 14px 16px;
   border: 1px solid #cbd5e1;
   border-radius: 12px;
@@ -513,7 +530,7 @@ html[data-theme="dark"] #admin-tab-nav { background: transparent !important; }
 .admin-sidebar-nav {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 6px;
 }
 
 .admin-sidebar .admin-tab-btn {
@@ -521,8 +538,8 @@ html[data-theme="dark"] #admin-tab-nav { background: transparent !important; }
   align-items: center;
   gap: 14px;
   width: 100%;
-  min-height: 50px;
-  padding: 14px 16px;
+  min-height: 44px;
+  padding: 10px 16px;
   border-radius: 12px;
   text-align: left;
   font-size: 14px;
