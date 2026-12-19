@@ -131,7 +131,7 @@
     const whatsapp = text(service[`whatsapp${suffix}`])
       || (lang === 'ms' ? text(service.whatsapp) : '')
       || t[whatsappKey]
-      || (lang === 'en' ? `Hi 👋, I would like to ask about ${title}.` : `Hai 👋, saya ingin bertanya tentang ${title}.`);
+      || (lang === 'en' ? `Hi, I would like to ask about ${title}.` : `Hai, saya ingin bertanya tentang ${title}.`);
     return { title, desc, whatsapp };
   }
 
