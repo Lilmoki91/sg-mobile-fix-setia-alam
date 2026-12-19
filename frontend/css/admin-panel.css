@@ -11,6 +11,90 @@ body:has(#admin-dashboard) .floating {
   display: none !important;
 }
 
+/* ===== JUALAN TELEFON: GRID TANPA SKROL MENDATAR ===== */
+#admin-phones-panel,
+#admin-phones-panel * {
+  box-sizing: border-box;
+}
+
+#admin-phones-panel,
+#admin-phones-panel > .admin-card,
+#phone-admin-controls,
+#phone-product-form,
+#phone-fields,
+#phone-fields > label,
+#phone-admin-list > .phone-card {
+  min-width: 0;
+  max-width: 100%;
+}
+
+#admin-phones-panel {
+  overflow-wrap: anywhere;
+}
+
+#phone-admin-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
+  gap: 16px;
+  width: 100%;
+  min-width: 0;
+  overflow: visible;
+  scroll-snap-type: none;
+  align-items: start;
+}
+
+#phone-admin-list > .phone-card {
+  width: 100%;
+}
+
+#phone-admin-list .phone-card > img {
+  display: block;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+#admin-phones-panel input:not([type="checkbox"]),
+#admin-phones-panel select,
+#admin-phones-panel textarea {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+#admin-phones-panel textarea {
+  resize: vertical;
+}
+
+#admin-phones-panel .phone-actions {
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+#admin-phones-panel button {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+#phone-image-editor {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 140px), 1fr));
+  overflow: visible;
+}
+
+#phone-image-editor .phone-image-item {
+  width: 100%;
+  min-width: 0;
+}
+
+@media (max-width: 600px) {
+  #admin-phones-panel > .admin-card { padding: 14px; }
+  #phone-admin-list,
+  #phone-fields { grid-template-columns: minmax(0, 1fr); }
+  #phone-fields .phone-wide { grid-column: 1 / -1; }
+  #phone-admin-list .phone-actions button { flex: 1 1 100px; }
+}
+
 /* ===== NOTIFICATION COMPOSER ===== */
 body.admin-notice-open {
   overflow: hidden;
