@@ -248,6 +248,15 @@ html[data-theme="dark"] .admin-notice-form select {
   box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
 }
 
+/* ===== LOGIN MESSAGE ===== */
+#login-screen #login-error {
+  color: #dc2626 !important;
+}
+
+html[data-theme="dark"] #login-screen #login-error {
+  color: #f87171 !important;
+}
+
 /* ===== LOGIN BACK LINK ===== */
 #login-screen #admin-login-back:hover,
 #login-screen #admin-login-back:active,
