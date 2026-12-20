@@ -1,3 +1,4 @@
+/* overlay install pwa */
 #install-overlay {
   display: none;
   position: fixed;
@@ -112,10 +113,14 @@
   background: linear-gradient(135deg, #004c73, #002f46);
 }
 
-/* Fokus X tanpa gelang biru; ikon lebih gelap untuk papan kekunci. */
+/* Fokus tidak menukar warna ikon; merah hanya semasa ditekan. */
 #install-overlay #close-overlay-btn:focus-visible {
   box-shadow: none;
-  color: #dc2626;
+}
+
+#install-overlay #close-overlay-btn:focus-visible:not(:active) {
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 #install-overlay #install-btn-overlay:focus-visible {
