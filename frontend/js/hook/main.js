@@ -112,7 +112,7 @@ feature('./esm/features/social-dot.js', module => module.initSocialDots());
 const filtersReady = feature('./esm/features/filter.js?v=5', module => {
   return safe('serviceFilters', module.initServiceFilters);
 });
-feature('./esm/features/pwa.js', async module => {
+feature('./esm/features/pwa.js?v=2', async module => {
   // L'enregistrement du service worker ne doit pas bloquer le bouton installer.
   await Promise.all([
     safe('serviceWorker', module.initServiceWorker),
