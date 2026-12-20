@@ -36,6 +36,7 @@ export function initPwaInstall() {
   const displayMode = window.matchMedia('(display-mode: standalone)');
   const isStandalone = () => displayMode.matches || navigator.standalone === true;
   let busy = false;
+  let dismissed = false;
   let previousFocus = null;
 
   function getTexts() {
@@ -77,13 +78,15 @@ export function initPwaInstall() {
   }
 
   function hideOverlay() {
-    const wasVisible = overlay.style.display !== 'none';
+    const wasVisible = overlay.style.display === 'flex';
     overlay.style.display = 'none';
     if (wasVisible && previousFocus?.isConnected) previousFocus.focus();
   }
 
   function showOverlay() {
-    if (isStandalone()) return;
+    // Hanya paparkan apabila pelayar mengesahkan pemasangan tersedia.
+    if (isStandalone() || !deferredPrompt || dismissed || busy) return;
+    if (overlay.style.display === 'flex') return;
     previousFocus = document.activeElement;
     updateUI();
     overlay.style.display = 'flex';
@@ -91,10 +94,18 @@ export function initPwaInstall() {
   }
 
   function dismiss() {
+    dismissed = true;
     hideOverlay();
   }
 
-  refreshPwaInstall = updateUI;
+  refreshPwaInstall = () => {
+    updateUI();
+    if (isStandalone() || !deferredPrompt) {
+      hideOverlay();
+    } else {
+      showOverlay();
+    }
+  };
   closeBtn?.addEventListener('click', dismiss);
   closeLink?.addEventListener('click', dismiss);
   overlay.addEventListener('click', event => { if (event.target === overlay) dismiss(); });
@@ -124,7 +135,7 @@ export function initPwaInstall() {
       showToast(getTexts().error);
     } finally {
       busy = false;
-      updateUI();
+      refreshPwaInstall();
     }
   });
 
@@ -142,6 +153,6 @@ export function initPwaInstall() {
   new MutationObserver(updateUI).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
   updateUI();
 
-  // Paparkan pada setiap pembukaan/refresh tab web, tanpa rekod penolakan sesi.
-  showOverlay();
+  // Tunggu beforeinstallprompt; aplikasi terpasang tidak memerlukan overlay.
+  refreshPwaInstall();
 }
