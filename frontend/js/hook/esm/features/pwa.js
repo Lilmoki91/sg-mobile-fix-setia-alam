@@ -107,7 +107,7 @@ export function initPwaInstall() {
     if (closeLink) closeLink.textContent = manualIOS ? t.understood : t.later;
     installBtn.hidden = manualIOS;
     if (iosGuide) {
-      iosGuide.hidden = !manualIOS;
+      iosGuide.hidden = false;
       iosGuide.querySelectorAll('[data-pwa-ios]').forEach(el => {
         el.textContent = t.ios[el.dataset.pwaIos];
       });
