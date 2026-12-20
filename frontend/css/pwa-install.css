@@ -18,8 +18,10 @@
 }
 
 #install-overlay .pwa-install-card {
-  background: white;
-  max-width: 400px;
+  background: linear-gradient(135deg, #355c8c 0%, #26466f 55%, #376c94 100%);
+  border: 1px solid #7db7e080;
+  color: #f8fafc;
+  max-width: 440px;
   width: 90%;
   padding: 30px 24px 24px;
   border-radius: 24px;
@@ -51,13 +53,13 @@
 #install-overlay .pwa-install-title {
   font-size: 22px;
   font-weight: bold;
-  color: #1a1a1a;
+  color: #ffffff;
   margin: 0 0 8px;
 }
 
 #install-overlay .pwa-install-description {
   font-size: 15px;
-  color: #666;
+  color: #e0ecfa;
   margin: 0 0 24px;
   line-height: 1.5;
 }
@@ -75,7 +77,7 @@
   border: 0;
   border-radius: 50%;
   background: transparent;
-  color: #999;
+  color: #e0ecfa;
   font-size: 28px;
   line-height: 1;
   box-shadow: none;
@@ -130,7 +132,7 @@
 #install-overlay #close-overlay-link {
   background: none;
   border: none;
-  color: #999;
+  color: #e0ecfa;
   font-size: 13px;
   margin-top: 16px;
   cursor: pointer;
@@ -155,13 +157,14 @@
 #install-overlay.pwa-ios-mode .pwa-install-card { max-width: 440px; }
 #install-overlay.pwa-ios-mode .pwa-install-logo { width: 64px; height: 64px; margin-bottom: 12px; }
 #install-overlay.pwa-ios-mode .pwa-install-description { margin-bottom: 18px; }
+#install-overlay #pwa-ios-guide { margin-bottom: 20px; }
 #install-overlay .pwa-ios-heading {
   display: flex;
   justify-content: center;
   align-items: center;
   gap: 8px;
   margin: 0 0 14px;
-  color: #0369a1;
+  color: #e0f2fe;
   font-size: 14px;
   font-weight: 700;
 }
@@ -203,7 +206,7 @@
   line-height: 1.5;
 }
 #install-overlay .pwa-ios-tip svg { flex-shrink: 0; }
-#install-overlay .pwa-ios-note { margin: 0; color: #64748b; font-size: 11px; line-height: 1.5; }
+#install-overlay .pwa-ios-note { margin: 0; color: #e0ecfa; font-size: 12px; line-height: 1.5; }
 #install-overlay.pwa-ios-mode #close-overlay-link {
   width: 100%;
   padding: 13px;
@@ -215,16 +218,10 @@
   text-decoration: none;
 }
 #install-overlay button:focus-visible { outline: 2px solid #0088cc; outline-offset: 3px; }
-html[data-theme="dark"] #install-overlay .pwa-install-card { background: #111827; }
-html[data-theme="dark"] #install-overlay .pwa-install-title,
-html[data-theme="dark"] #install-overlay .pwa-ios-steps strong { color: #f1f5f9; }
-html[data-theme="dark"] #install-overlay .pwa-install-description,
-html[data-theme="dark"] #install-overlay .pwa-ios-steps p,
-html[data-theme="dark"] #install-overlay .pwa-ios-note { color: #cbd5e1; }
-html[data-theme="dark"] #install-overlay .pwa-ios-heading { color: #7dd3fc; }
-html[data-theme="dark"] #install-overlay .pwa-ios-steps li { background: #1e293b; border-color: #334155; }
-html[data-theme="dark"] #install-overlay .pwa-ios-icon { background: #0f172a; color: #7dd3fc; }
-html[data-theme="dark"] #install-overlay .pwa-ios-tip { background: #064e3b; color: #a7f3d0; }
+/* Kekalkan gradient navy dan kad langkah cerah dalam kedua-dua tema. */
+html[data-theme="dark"] #install-overlay .pwa-install-card {
+  background: linear-gradient(135deg, #355c8c 0%, #26466f 55%, #376c94 100%);
+}
 
 @media (prefers-reduced-motion: reduce) {
   #install-overlay, #install-overlay .pwa-install-card { animation: none; }
@@ -240,3 +237,5 @@ html[data-theme="dark"] #install-overlay .pwa-ios-tip { background: #064e3b; col
   from { transform: translateY(30px); opacity: 0; }
   to { transform: translateY(0); opacity: 1; }
 }
+
+  
