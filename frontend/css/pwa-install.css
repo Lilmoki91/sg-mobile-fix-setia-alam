@@ -112,8 +112,12 @@
   background: linear-gradient(135deg, #004c73, #002f46);
 }
 
-/* Kekalkan penunjuk fokus papan kekunci tanpa kotak segi empat. */
-#install-overlay #close-overlay-btn:focus-visible,
+/* Fokus X tanpa gelang biru; ikon lebih gelap untuk papan kekunci. */
+#install-overlay #close-overlay-btn:focus-visible {
+  box-shadow: none;
+  color: #dc2626;
+}
+
 #install-overlay #install-btn-overlay:focus-visible {
   box-shadow: 0 0 0 3px #93c5fd;
 }
