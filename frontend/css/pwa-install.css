@@ -1,4 +1,5 @@
 /* overlay install pwa */
+
 #install-overlay {
   display: none;
   position: fixed;
@@ -118,9 +119,8 @@
   box-shadow: none;
 }
 
-#install-overlay #close-overlay-btn:focus-visible:not(:active) {
-  text-decoration: underline;
-  text-underline-offset: 4px;
+#install-overlay #close-overlay-btn {
+  text-decoration: none;
 }
 
 #install-overlay #install-btn-overlay:focus-visible {
