@@ -1,82 +1,63 @@
-import { CARD_IMAGE_URL } from '../core/config.js';
 import { showToast } from '../core/utils.js';
 
 function getCardTexts() {
-  const lang = document.documentElement.lang || 'ms';
-  const texts = {
-    ms: {
-      shareTitle: 'SG Mobile Fix Setia Alam - Kad Perniagaan',
-      shareText: 'Kad perniagaan SG Mobile Fix Setia Alam. Servis telefon terbaik di Setia Alam.',
-      toastCopied: '✅ Kad perniagaan disalin!',
-      toastSaved: '✅ Kad disimpan ke peranti!',
-      toastStorageFull: '⚠️ Storage penuh, kad disimpan sebagai muat turun.',
-      toastImageNotFound: '❌ Gambar tidak dijumpai',
-      toastError: '❌ Ralat, sila cuba lagi.'
-    },
-    en: {
-      shareTitle: 'SG Mobile Fix Setia Alam - Business Card',
-      shareText: 'SG Mobile Fix Setia Alam business card. Best phone repair in Setia Alam.',
-      toastCopied: '✅ Business card copied!',
-      toastSaved: '✅ Card saved to device!',
-      toastStorageFull: '⚠️ Storage full, card saved as download.',
-      toastImageNotFound: '❌ Image not found',
-      toastError: '❌ Error, please try again.'
-    }
+  return document.documentElement.lang === 'en' ? {
+    shareTitle: 'SG Mobile Fix Setia Alam - Business Card',
+    shareText: 'SG Mobile Fix Setia Alam business card. Best phone repair in Setia Alam.',
+    copied: '✅ Card link copied!', saved: '✅ Card download started!',
+    error: '❌ Unable to access the card. Please try again.'
+  } : {
+    shareTitle: 'SG Mobile Fix Setia Alam - Kad Perniagaan',
+    shareText: 'Kad perniagaan SG Mobile Fix Setia Alam. Servis telefon terbaik di Setia Alam.',
+    copied: '✅ Pautan kad disalin!', saved: '✅ Muat turun kad dimulakan!',
+    error: '❌ Tidak dapat mengakses kad. Sila cuba lagi.'
   };
-  return texts[lang] || texts.ms;
 }
-
+function cardUrl() {
+  const image = document.getElementById('business-card-img');
+  if (!image?.src) throw new Error('Card not found');
+  return image.src;
+}
+async function cardFile(url) {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error('Image request failed');
+  const blob = await response.blob();
+  const extension = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' }[blob.type];
+  if (!extension) throw new Error('Invalid image');
+  return new File([blob], `sg-mobile-fix-business-card.${extension}`, { type: blob.type });
+}
 export async function shareCard() {
   const t = getCardTexts();
   try {
+    const url = cardUrl();
     if (navigator.share) {
-      const response = await fetch(CARD_IMAGE_URL);
-      const blob = await response.blob();
-      const file = new File([blob], 'sg-mobile-fix-business-card.png', { type: 'image/png' });
-      await navigator.share({ title: t.shareTitle, text: t.shareText, url: window.location.href, files: [file] });
+      let file;
+      try { file = await cardFile(url); } catch { /* Share the image URL if file fetching is unavailable. */ }
+      if (file && navigator.canShare?.({ files: [file] })) {
+        await navigator.share({ title: t.shareTitle, text: t.shareText, files: [file] });
+      } else {
+        await navigator.share({ title: t.shareTitle, text: t.shareText, url });
+      }
     } else if (navigator.clipboard) {
-      await navigator.clipboard.writeText(`${t.shareTitle}\n${t.shareText}\n${window.location.href}`);
-      showToast(t.toastCopied);
-    }
+      await navigator.clipboard.writeText(`${t.shareTitle}\n${t.shareText}\n${url}`);
+      showToast(t.copied);
+    } else { showToast(t.error); }
   } catch (error) {
-    console.log('Share dibatalkan:', error);
+    if (error.name !== 'AbortError') showToast(t.error);
   }
 }
-
-export function saveCard() {
+export async function saveCard() {
   const t = getCardTexts();
-  const imgElement = document.getElementById('business-card-img');
-  if (!imgElement) { showToast(t.toastImageNotFound); return; }
-
-  const imageUrl = imgElement.src;
-  const fileName = 'sg-mobile-fix-business-card.png';
-
-  fetch(imageUrl)
-    .then(response => { if (!response.ok) throw new Error('Network response was not ok'); return response.blob(); })
-    .then(blob => {
-      const reader = new FileReader();
-      reader.onload = function() {
-        try { localStorage.setItem('savedBusinessCard', reader.result); showToast(t.toastSaved); }
-        catch (e) { showToast(t.toastStorageFull); }
-      };
-      reader.readAsDataURL(blob);
-      const link = document.createElement('a');
-      link.href = URL.createObjectURL(blob);
-      link.download = fileName;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(link.href);
-    })
-    .catch(() => {
-      try {
-        const link = document.createElement('a');
-        link.href = imageUrl;
-        link.download = fileName;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        showToast(t.toastSaved);
-      } catch { showToast(t.toastError); }
-    });
+  try {
+    const file = await cardFile(cardUrl());
+    const url = URL.createObjectURL(file);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = file.name;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+    showToast(t.saved);
+  } catch { showToast(t.error); }
 }
