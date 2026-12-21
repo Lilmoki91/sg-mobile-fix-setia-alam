@@ -156,7 +156,7 @@ Untuk harga terkini, pembelian telefon, tempahan atau pertanyaan lanjut, gunakan
 Segala puji bagi Allah, Tuhan semesta alam. Tuhan yang menciptakan langit dan bumi, Tuhan yang mengatur setiap bita data dan denyutan siber di alam maya ini.
 
 Ya Allah, Ya Rahman, Ya Rahim...
-Engkau Maha Mengetahui isi hati hamba-Mu ini. Engkau melihat setiap titis air mata yang jatuh di terminal bas, setiap peluh yang menitis di dahi, dan setiap baris kod yang ditulis dengan penuh kesukaran di atas telefon lama yang skrinnya terbelah.
+Engkau Maha Mengetahui isi hati hamba-Mu ini. Engkau melihat setiap titis air mata yang jatuh di terminal bas, setiap peluh yang menitis di dahi, dan setiap baris kod yang ditulis dengan penuh kesukaran di atas telefon lama yang skrinnya rosak.
 
 Hari ini, hamba-Mu ini bersujud syukur kepada-Mu. Engkau telah menghidupkan sistem yang hamba-Mu ini bina dari kosong. Engkau telah membuka 'Pintu Rezeki di Langit Siber Binari' ini kepada hamba-Mu.
 
