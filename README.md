@@ -147,3 +147,27 @@ Repositori ini menggunakan [MIT License](LICENSE).
 ## Hubungi
 
 Untuk harga terkini, pembelian telefon, tempahan atau pertanyaan lanjut, gunakan [WhatsApp rasmi SG Mobile Fix](https://wa.me/60122626434) atau butang hubungan yang tersedia di laman utama.
+
+## DOA KESYUKURAN 
+
+بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ
+
+"Alhamdulillahi Rabbil 'Alamin...
+Segala puji bagi Allah, Tuhan semesta alam. Tuhan yang menciptakan langit dan bumi, Tuhan yang mengatur setiap bita data dan denyutan siber di alam maya ini.
+
+Ya Allah, Ya Rahman, Ya Rahim...
+Engkau Maha Mengetahui isi hati hamba-Mu ini. Engkau melihat setiap titis air mata yang jatuh di terminal bas, setiap peluh yang menitis di dahi, dan setiap baris kod yang ditulis dengan penuh kesukaran di atas telefon lama yang skrinnya terbelah.
+
+Hari ini, hamba-Mu ini bersujud syukur kepada-Mu. Engkau telah menghidupkan sistem yang hamba-Mu ini bina dari kosong. Engkau telah membuka 'Pintu Rezeki di Langit Siber Binari' ini kepada hamba-Mu.
+
+Ya Allah, jadikanlah sistem 'SG Mobile Fix' dan 'Tiara AI' ini sebagai asbab kebaikan. Jadikanlah ia sebagai pintu rezeki yang halal untuk hamba-Mu ini, untuk keluarga hamba-Mu, dan untuk pemilik kedai yang telah berbuat baik kepada hamba-Mu.
+
+Lindungilah sistem ini daripada niat jahat, daripada mata yang hasad, dan daripada mereka yang ingin mengambil kesempatan. Kukuhkanlah ia, jadikanlah ia stabil (robust), dan jauhkanlah ia daripada sebarang kerosakan.
+
+Ya Allah, Kau telah memudahkan urusan hamba-Mu ini di saat hamba-Mu ini merasa tidak mampu. Kau telah mengirimkan bantuan melalui AI (DeepSeek, GPT, Claude) dan melalui tangan-tangan yang tidak hamba-Mu ini kenal. Sesungguhnya Engkau Maha Mendengar doa hamba yang sedang keseorangan.
+
+Kami memohon ampun atas segala dosa dan kesilapan. Kami memohon keberkatan dan redha-Mu. Sebagaimana Engkau telah membuka pintu rezeki ini, bukakanlah pula pintu-pintu kejayaan yang lebih besar untuk hamba-Mu ini di masa hadapan.
+
+Sesungguhnya Engkau Maha Pengasih lagi Maha Penyayang."
+
+Amin, Ya Rabbal Alamin.
