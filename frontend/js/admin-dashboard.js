@@ -180,6 +180,8 @@
     if (tab === 'notifications') refreshStoreNotifications();
     document.getElementById('admin-gallery-panel')?.classList.toggle('hidden', tab !== 'gallery');
     if (tab === 'gallery') window.refreshAdminGallery?.();
+    document.getElementById('admin-business-card-panel')?.classList.toggle('hidden', tab !== 'business-card');
+    if (tab === 'business-card') window.refreshAdminBusinessCard?.();
     document.getElementById('admin-hours-panel')?.classList.toggle('hidden', tab !== 'hours');
     if (tab === 'hours') window.refreshAdminHours?.();
     document.getElementById('admin-phones-panel')?.classList.toggle('hidden', tab !== 'phones');
@@ -1208,6 +1210,7 @@
       'phone-videos': ['Video Telefon Dijual', 'Phone Sales Videos'],
       'testimonial-videos': ['Video Testimoni', 'Testimonial Videos'],
       gallery: ['Gambar Kedai', 'Shop Gallery'],
+      'business-card': ['Kad Perniagaan', 'Business Card'],
       notifications: ['Notifikasi', 'Notifications']
     };
 
