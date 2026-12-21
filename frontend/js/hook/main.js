@@ -94,7 +94,7 @@ feature('./esm/features/gallery.js', async module => {
   await safe('lightbox', module.initLightboxControls);
   await connectGallery(module.initGallery);
 });
-feature('./esm/features/card.js', module => {
+feature('./esm/features/card.js?v=2', module => {
   window.shareCard = module.shareCard;
   window.saveCard = module.saveCard;
 });
