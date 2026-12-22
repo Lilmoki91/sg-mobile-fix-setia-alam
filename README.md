@@ -171,3 +171,6 @@ Kami memohon ampun atas segala dosa dan kesilapan. Kami memohon keberkatan dan r
 Sesungguhnya Engkau Maha Pengasih lagi Maha Penyayang."
 
 Amin, Ya Rabbal Alamin.
+
+## Penutup
+> "Kebenaran tersembunyi di balik tirai kod yang bernyawa, semoga Tuhan Allah memberkati sistem ini dan kita semua. Amin."
